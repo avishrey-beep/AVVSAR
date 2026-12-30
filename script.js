@@ -3349,6 +3349,28 @@ const SCHOLARSHIPS = [
       "CSC technical panel evaluates development impact and academic merit to award full scholarships"
     ]
   }
+  ,
+  {
+    id: "france-excellence-eiffel-scholarship",
+    name: "France Excellence Eiffel Scholarship Program",
+    provider: "French Ministry for Europe and Foreign Affairs / Campus France",
+    type: "merit",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 80,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Monthly allowance of €1,181 (Master's) or €1,800 (PhD) + international return flight + social security",
+    deadline: "08 Jan",
+    documents: ["Nomination submitted exclusively by a French higher education institution","Official undergraduate/postgraduate transcripts and academic excellence ranking","Professional career project statement and research plan (for PhD)","Language proficiency proof (English or French) and valid Indian passport"],
+    steps: [
+      "Apply directly to French universities for admission in priority fields (Science, Economics, Law, Engineering)",
+      "Request the French university international office to nominate your profile for the Eiffel Scholarship",
+      "Collaborate with host institution to finalize the Campus France Eiffel dossier",
+      "Campus France national selection committee publishes laureate results in April"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3505,6 +3527,7 @@ const DEADLINE_INFO = {
   "fulbright-nehru-doctoral-research": { date: "2027-07-01" },
   "daad-epos-scholarship": { date: "2027-09-30" },
   "commonwealth-masters-scholarship-uk": { date: "2027-10-15" },
+  "france-excellence-eiffel-scholarship": { date: "2027-01-08" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
