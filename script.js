@@ -3041,6 +3041,28 @@ const SCHOLARSHIPS = [
       "Social Welfare Department verifies and disburses monthly installments"
     ]
   }
+  ,
+  {
+    id: "kanyashree-prakalpa-k3-wb",
+    name: "Kanyashree Prakalpa (K3) Postgraduate Scholarship",
+    provider: "Department of Higher Education, Government of West Bengal",
+    type: "both",
+    levels: ["pg"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 45,
+    maxIncome: 0,
+    gender: "girl",
+    states: ["West Bengal","WB"],
+    amount: "₹2,000/month (Arts/Commerce) to ₹2,500/month (Science) for full-time postgraduate study",
+    deadline: "Rolling / State cycle",
+    documents: ["Existing Kanyashree K2 unique ID or West Bengal domicile proof","Undergraduate degree final marksheet with minimum 45% aggregate marks","Admission proof in regular full-time Postgraduate course at a West Bengal university","Unmarried status self-declaration and Aadhaar-linked bank passbook copy"],
+    steps: [
+      "Ensure valid K2 ID or apply through the West Bengal SVMCM/K3 online portal",
+      "Fill personal, undergraduate academic, and postgraduate enrollment details",
+      "Upload graduation marksheet, university admission receipt, and bank passbook",
+      "Head of Department / University verifies records for monthly DBT release"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3183,6 +3205,7 @@ const DEADLINE_INFO = {
   "south-indian-bank-scholarship": { date: "2027-12-31" },
   "tata-trusts-engineering-grant": { date: "2027-10-31" },
   "savitribai-phule-scholarship-mh": { date: "2027-03-31" },
+  "kanyashree-prakalpa-k3-wb": { rolling: true },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
