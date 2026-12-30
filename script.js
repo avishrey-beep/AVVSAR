@@ -2843,6 +2843,28 @@ const SCHOLARSHIPS = [
       "Selected scholars receive direct tuition fee disbursement and mentorship"
     ]
   }
+  ,
+  {
+    id: "ongc-scholarship-obc-ews",
+    name: "ONGC Foundation Merit Scholarship for OBC, EWS & General Students",
+    provider: "ONGC Foundation (Oil and Natural Gas Corporation)",
+    type: "both",
+    levels: ["ug","pg"],
+    categories: ["obc","ews","general"],
+    minScore: 60,
+    maxIncome: 200000,
+    gender: "any",
+    states: "all",
+    amount: "₹48,000 per annum (₹4,000/month) for Engineering, MBBS, MBA & Master's in Geology/Geophysics",
+    deadline: "15 Jan",
+    documents: ["Class 12 / Bachelor's degree marksheet with minimum 60% marks or 6.0 CGPA","First-year admission proof in Engineering, MBBS, MBA, or Master's in Geology/Geophysics","Income certificate showing family annual income ≤ ₹2,00,000 (≤ ₹4.5L for SC/ST separate track)","OBC-NCL or EWS certificate (if applying under reserved quotas)","PAN card, Aadhaar card, and bank passbook copy"],
+    steps: [
+      "Apply online at ONGC Foundation Scholarship portal (ongcscholar.org) under OBC or General/EWS track",
+      "Upload attested marksheets, income certificate, and college fee receipt",
+      "Submit printed application form certified by your Head of Institution/Dean",
+      "ONGC publishes zone-wise merit lists and transfers ₹48,000 annually via DBT"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2976,6 +2998,7 @@ const DEADLINE_INFO = {
   "swami-dayanand-merit-scholarship": { date: "2027-12-31" },
   "panasonic-ratti-chhatr-scholarship": { date: "2027-08-31" },
   "ficci-flo-scholarship": { rolling: true },
+  "ongc-scholarship-obc-ews": { date: "2027-01-15" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
