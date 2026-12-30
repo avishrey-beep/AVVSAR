@@ -3151,6 +3151,28 @@ const SCHOLARSHIPS = [
       "Verify through college nodal officer and track PFMS DBT disbursement"
     ]
   }
+  ,
+  {
+    id: "pm-yasasvi-top-class-college",
+    name: "PM YASASVI Top Class Education in College for OBC, EBC & DNT Students",
+    provider: "Ministry of Social Justice & Empowerment (MSJE)",
+    type: "both",
+    levels: ["ug","pg"],
+    categories: ["obc","ebc","nomadic"],
+    minScore: 60,
+    maxIncome: 250000,
+    gender: "any",
+    states: "all",
+    amount: "Full tuition fee (up to ₹2,00,000/yr) + ₹3,000/mo living expenses + ₹5,000 books + ₹45,000 computer grant",
+    deadline: "30 Nov",
+    documents: ["Admission confirmation in a notified Top-Class institute (IITs, IIMs, NITs, AIIMS, NLUs, etc.)","OBC / EBC / DNT category certificate","Family income certificate proving annual income ≤ ₹2,50,000","Class 12 / Graduation marksheet and institute fee receipt","NSP OTR ID and Aadhaar card"],
+    steps: [
+      "Confirm your college is listed under MSJE notified Top Class Education institutions",
+      "Log in to the National Scholarship Portal (scholarships.gov.in) using OTR ID",
+      "Fill PM YASASVI Top Class College application and upload fee receipts and income proof",
+      "Institute verifies enrollment and MSJE releases full fee and living allowance via DBT"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3298,6 +3320,7 @@ const DEADLINE_INFO = {
   "maharashtra-ebc-class11-12": { date: "2027-03-31" },
   "bihar-post-matric-sc-st": { date: "2027-09-30" },
   "nsp-post-matric-sc": { date: "2027-11-30" },
+  "pm-yasasvi-top-class-college": { date: "2027-11-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
