@@ -3459,6 +3459,28 @@ const SCHOLARSHIPS = [
       "Dutch institutions and Nuffic announce selected international scholars in May"
     ]
   }
+  ,
+  {
+    id: "aga-khan-foundation-scholarship",
+    name: "Aga Khan Foundation International Scholarship Programme",
+    provider: "Aga Khan Foundation (AKF)",
+    type: "both",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 70,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "50% non-repayable grant + 50% interest-free loan covering tuition and living costs",
+    deadline: "31 Mar",
+    documents: ["Admission letter to a reputable postgraduate institution (Master's preferred, PhD considered)","Detailed family financial statement showing inability to self-fund postgraduate study","Undergraduate academic transcripts, CV, and personal statement of career goals","Two academic/professional recommendation letters and valid passport"],
+    steps: [
+      "Obtain official application form from the Aga Khan Foundation India office / local AKDN agency",
+      "Complete comprehensive academic and family financial assessment dossier",
+      "Submit completed application package to local AKF office before March 31 deadline",
+      "Shortlisted candidates undergo local and international committee interviews in June/July"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3620,6 +3642,7 @@ const DEADLINE_INFO = {
   "felix-scholarship-uk": { date: "2027-01-31" },
   "australia-awards-scholarship": { date: "2027-04-30" },
   "orange-knowledge-programme-nl": { date: "2027-03-31" },
+  "aga-khan-foundation-scholarship": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
