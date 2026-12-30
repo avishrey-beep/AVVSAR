@@ -3415,6 +3415,28 @@ const SCHOLARSHIPS = [
       "Shortlisted Indian candidates attend virtual interviews with Felix trustees in spring"
     ]
   }
+  ,
+  {
+    id: "australia-awards-scholarship",
+    name: "Australia Awards Scholarships",
+    provider: "Department of Foreign Affairs and Trade (DFAT), Government of Australia",
+    type: "merit",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 70,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Full tuition fees + return airfare + establishment allowance + fortnightly living stipend + health cover",
+    deadline: "30 Apr",
+    documents: ["Certified bachelor's/master's academic transcripts and degree diplomas","Proof of relevant work experience and development leadership impact","Two referee reports (academic and employment) and IELTS/TOEFL scorecard","Valid Indian passport and citizenship proof"],
+    steps: [
+      "Check country eligibility and priority development fields on the DFAT Australia Awards page",
+      "Register and submit complete application via the Online Australia Scholarships Information System (OASIS)",
+      "Shortlisted applicants undergo panel interview assessing academic competence and leadership impact",
+      "Selected awardees receive full Australian university placement and pre-departure briefing"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3574,6 +3596,7 @@ const DEADLINE_INFO = {
   "france-excellence-eiffel-scholarship": { date: "2027-01-08" },
   "inlaks-shivdasani-scholarship": { date: "2027-03-31" },
   "felix-scholarship-uk": { date: "2027-01-31" },
+  "australia-awards-scholarship": { date: "2027-04-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
