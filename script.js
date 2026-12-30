@@ -2799,6 +2799,28 @@ const SCHOLARSHIPS = [
       "Attend virtual video interview with the selection board for scholarship award"
     ]
   }
+  ,
+  {
+    id: "panasonic-ratti-chhatr-scholarship",
+    name: "Panasonic Ratti Chhatr Scholarship",
+    provider: "Panasonic Life Solutions India",
+    type: "both",
+    levels: ["ug"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 800000,
+    gender: "any",
+    states: "all",
+    amount: "₹42,500 per year (₹1,70,000 over 4 years) towards B.E./B.Tech tuition at IITs",
+    deadline: "31 Aug",
+    documents: ["Class 12 board examination marksheet (minimum 75% marks)","First-year B.E./B.Tech admission confirmation at an Indian Institute of Technology (IIT)","Family income certificate showing gross annual income up to ₹8,00,000","JEE Advanced rank card and institute fee receipt","Aadhaar card and bank passbook copy"],
+    steps: [
+      "Submit online application on the Panasonic Ratti Chhatr portal after IIT admission",
+      "Upload JEE scorecard, Class 12 marksheet, income proof, and IIT enrollment letter",
+      "Shortlisted candidates undergo online aptitude assessment and personal interview",
+      "Selected IIT scholars receive annual financial assistance throughout their 4-year B.Tech"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2930,6 +2952,7 @@ const DEADLINE_INFO = {
   "kerala-suvarna-jubilee-scholarship": { date: "2026-12-31" },
   "aditya-birla-capital-scholarship": { date: "2027-09-30" },
   "swami-dayanand-merit-scholarship": { date: "2027-12-31" },
+  "panasonic-ratti-chhatr-scholarship": { date: "2027-08-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
