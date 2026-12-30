@@ -2909,6 +2909,28 @@ const SCHOLARSHIPS = [
       "Jury evaluates need and creative aptitude followed by telephonic interview"
     ]
   }
+  ,
+  {
+    id: "oaknorth-stem-scholarship",
+    name: "OakNorth STEM Scholarship Program",
+    provider: "OakNorth India CSR",
+    type: "both",
+    levels: ["ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 60,
+    maxIncome: 600000,
+    gender: "girl",
+    states: ["Delhi","DL","Other"],
+    amount: "Fixed scholarship grant of ₹30,000 for women pursuing undergraduate STEM degrees",
+    deadline: "31 Jan",
+    documents: ["Class 12 marksheet showing minimum 60% aggregate marks","Domicile / current enrollment proof in Haryana, Uttarakhand, or Delhi-NCR STEM college","Family income proof showing total annual income ≤ ₹6,00,000","College fee receipt and bonafide certificate","Aadhaar card and bank account details"],
+    steps: [
+      "Complete online application on the OakNorth STEM Scholarship portal",
+      "Upload Class 12 marksheet, college admission proof, and income certificate",
+      "Shortlisted women STEM applicants undergo telephonic screening interview",
+      "Selected scholars receive direct reimbursement towards STEM tuition expenses"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3045,6 +3067,7 @@ const DEADLINE_INFO = {
   "ongc-scholarship-obc-ews": { date: "2027-01-15" },
   "lic-hfl-vidyadhan-scholarship": { date: "2027-09-30" },
   "nikon-scholarship-program": { date: "2027-12-31" },
+  "oaknorth-stem-scholarship": { date: "2027-01-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
