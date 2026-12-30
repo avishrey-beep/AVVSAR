@@ -3261,6 +3261,28 @@ const SCHOLARSHIPS = [
       "DST expert panel evaluates proposal and releases 5-year doctoral fellowship award"
     ]
   }
+  ,
+  {
+    id: "pmrf-research-fellowship",
+    name: "Prime Minister's Research Fellowship (PMRF)",
+    provider: "Ministry of Education, Government of India",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 80,
+    maxIncome: null,
+    gender: "any",
+    states: "all",
+    amount: "₹70,000 – ₹80,000/month stipend + ₹2,00,000/year research contingency grant for 5 years",
+    deadline: "Rolling / Institute nomination",
+    documents: ["B.Tech/M.Tech/M.Sc transcripts with minimum 8.0 CGPA (or lateral entry PhD progress report)","GATE score (if applicable under direct entry channel) and strong research publications","Statement of research purpose and two letters of academic recommendation","Official nomination from host PMRF-granting institution (IISc, IITs, NITs, IISERs, IIITs)"],
+    steps: [
+      "Apply for PhD admission at a PMRF-granting institute (IITs, IISc, IISERs, top NITs/IIITs)",
+      "Gain institutional nomination via Direct Entry or Lateral Entry channel during semester call",
+      "Submit research abstract, academic transcripts, and recommendation letters to PMRF portal",
+      "National PMRF Discipline Committee evaluates academic rigor and grants fellowship"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3413,6 +3435,7 @@ const DEADLINE_INFO = {
   "csir-ugc-net-jrf-fellowship": { date: "2027-06-15" },
   "icmr-jrf-fellowship": { date: "2027-07-31" },
   "dst-inspire-phd-fellowship": { date: "2027-09-30" },
+  "pmrf-research-fellowship": { rolling: true },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
