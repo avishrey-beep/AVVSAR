@@ -3393,6 +3393,28 @@ const SCHOLARSHIPS = [
       "Finalists appear before the Inlaks final interview board in May"
     ]
   }
+  ,
+  {
+    id: "felix-scholarship-uk",
+    name: "Felix Scholarship for Postgraduate Study in the UK",
+    provider: "Felix Scholarship Trust (Oxford, Reading & SOAS)",
+    type: "both",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "100% UK tuition fees + ~£18,000/year living stipend + return economy airfare",
+    deadline: "31 Jan",
+    documents: ["Application for full-time postgraduate degree at Oxford, Reading, or SOAS University of London","First-class undergraduate degree certificate from a recognized Indian university","Financial need declaration and supporting family income details (under age 30)","Two academic reference letters and valid Indian passport"],
+    steps: [
+      "Apply for graduate admission to University of Oxford, University of Reading, or SOAS by January deadline",
+      "Indicate interest in Felix Scholarship (automatic at Oxford; separate form at Reading/SOAS)",
+      "Upload academic transcripts and verified statement of financial need",
+      "Shortlisted Indian candidates attend virtual interviews with Felix trustees in spring"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3551,6 +3573,7 @@ const DEADLINE_INFO = {
   "commonwealth-masters-scholarship-uk": { date: "2027-10-15" },
   "france-excellence-eiffel-scholarship": { date: "2027-01-08" },
   "inlaks-shivdasani-scholarship": { date: "2027-03-31" },
+  "felix-scholarship-uk": { date: "2027-01-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
