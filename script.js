@@ -2755,6 +2755,28 @@ const SCHOLARSHIPS = [
       "College verifies and forwards data to DCE for direct electronic benefit disbursement"
     ]
   }
+  ,
+  {
+    id: "aditya-birla-capital-scholarship",
+    name: "Aditya Birla Capital Scholarship Program",
+    provider: "Aditya Birla Capital Foundation",
+    type: "both",
+    levels: ["class10","class12","ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 60,
+    maxIncome: 600000,
+    gender: "any",
+    states: "all",
+    amount: "₹18,000 – ₹60,000 per year (school to professional undergraduate courses)",
+    deadline: "30 Sep",
+    documents: ["Previous academic year marksheet (minimum 60% aggregate)","Current year admission proof and college/school fee receipt","Family income certificate showing annual income up to ₹6,00,000","Aadhaar card and bank passbook copy"],
+    steps: [
+      "Register on the Aditya Birla Capital Scholarship portal (Buddy4Study)",
+      "Complete online application form with academic and family income details",
+      "Upload self-attested marksheets, current admission proof, and fee receipt",
+      "Shortlisted candidates attend telephonic interview before grant disbursal"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2884,6 +2906,7 @@ const DEADLINE_INFO = {
   "mukhymantri-yuva-swavalamban-gujarat": { date: "2026-12-31" },
   "jagananna-vidya-deevena-ap": { date: "2027-01-31" },
   "kerala-suvarna-jubilee-scholarship": { date: "2026-12-31" },
+  "aditya-birla-capital-scholarship": { date: "2027-09-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
