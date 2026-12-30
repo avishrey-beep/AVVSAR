@@ -3371,6 +3371,28 @@ const SCHOLARSHIPS = [
       "Campus France national selection committee publishes laureate results in April"
     ]
   }
+  ,
+  {
+    id: "inlaks-shivdasani-scholarship",
+    name: "Inlaks Shivdasani Foundation Scholarship",
+    provider: "Inlaks Shivdasani Foundation",
+    type: "merit",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Up to US$100,000 covering full tuition, living expenses, one-way travel, and health allowance",
+    deadline: "31 Mar",
+    documents: ["Confirmed admission offer from a top-ranked university in the US, UK, or Europe","Undergraduate/postgraduate degree transcripts (Indian resident under 30 years of age)","Two confidential letters of academic recommendation","Portfolio / writing sample (for Arts, Architecture, Film, Humanities) and valid passport"],
+    steps: [
+      "Secure admission to a top overseas Master's, MPhil, or Doctoral program (excluding MBA/Engineering UG)",
+      "Submit online Inlaks application dossier with admission offer and referee details by March",
+      "Shortlisted applicants attend preliminary online interview with subject specialists",
+      "Finalists appear before the Inlaks final interview board in May"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3528,6 +3550,7 @@ const DEADLINE_INFO = {
   "daad-epos-scholarship": { date: "2027-09-30" },
   "commonwealth-masters-scholarship-uk": { date: "2027-10-15" },
   "france-excellence-eiffel-scholarship": { date: "2027-01-08" },
+  "inlaks-shivdasani-scholarship": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
