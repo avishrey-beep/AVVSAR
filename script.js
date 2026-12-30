@@ -3283,6 +3283,28 @@ const SCHOLARSHIPS = [
       "National PMRF Discipline Committee evaluates academic rigor and grants fellowship"
     ]
   }
+  ,
+  {
+    id: "fulbright-nehru-doctoral-research",
+    name: "Fulbright-Nehru Doctoral Research Fellowships",
+    provider: "United States-India Educational Foundation (USIEF)",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 70,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "J-1 visa support + monthly US living stipend + round-trip economy airfare + health coverage + affiliation fees",
+    deadline: "01 Jul",
+    documents: ["Proof of PhD registration at an Indian institution and supervisor endorsement","Detailed pre-doctoral research proposal (6–9 months research plan in the USA)","Invitation letter from a US host university (recommended)","Three confidential letters of academic reference and employer NOC (if employed)","Valid Indian passport and academic transcripts"],
+    steps: [
+      "Review USIEF priority research fields and confirm PhD registration date eligibility",
+      "Complete online application on the USIEF Embark portal with detailed research methodology",
+      "Submit PhD supervisor endorsement and three referee recommendations before July deadline",
+      "Shortlisted scholars attend national interviews in New Delhi for final USIEF selection"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3436,6 +3458,7 @@ const DEADLINE_INFO = {
   "icmr-jrf-fellowship": { date: "2027-07-31" },
   "dst-inspire-phd-fellowship": { date: "2027-09-30" },
   "pmrf-research-fellowship": { rolling: true },
+  "fulbright-nehru-doctoral-research": { date: "2027-07-01" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
