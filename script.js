@@ -3217,6 +3217,28 @@ const SCHOLARSHIPS = [
       "Submit joining report through host university to activate monthly fellowship disbursement"
     ]
   }
+  ,
+  {
+    id: "icmr-jrf-fellowship",
+    name: "ICMR Junior Research Fellowship (ICMR-JRF)",
+    provider: "Indian Council of Medical Research (ICMR)",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 55,
+    maxIncome: null,
+    gender: "any",
+    states: "all",
+    amount: "₹37,000/month (JRF) rising to ₹42,000/month (SRF) + HRA + ₹20,000/year contingency grant",
+    deadline: "31 Jul",
+    documents: ["M.Sc / M.A. degree marksheet in Life Sciences or Social Sciences (minimum 55% aggregate)","ICMR-JRF national entrance examination qualification certificate","PhD registration letter from recognized Indian medical/life science university","Caste/category certificate (if applicable) and Aadhaar card"],
+    steps: [
+      "Register and appear for the national-level ICMR-JRF examination conducted with PGIMER",
+      "Qualify among top biomedical or social sciences merit rankers",
+      "Secure PhD enrollment in a recognized research institution within validity period",
+      "Submit joining attestation via host supervisor and registrar to initiate monthly stipend"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3367,6 +3389,7 @@ const DEADLINE_INFO = {
   "pm-yasasvi-top-class-college": { date: "2027-11-30" },
   "ugc-single-girl-child-phd-fellowship": { rolling: true },
   "csir-ugc-net-jrf-fellowship": { date: "2027-06-15" },
+  "icmr-jrf-fellowship": { date: "2027-07-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
