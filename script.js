@@ -3129,6 +3129,28 @@ const SCHOLARSHIPS = [
       "Institution and District Welfare Officer approve application for direct DBT credit"
     ]
   }
+  ,
+  {
+    id: "nsp-post-matric-sc",
+    name: "Post-Matric Scholarship for SC Students (National Scholarship Portal)",
+    provider: "Ministry of Social Justice & Empowerment (National Scholarship Portal)",
+    type: "need",
+    levels: ["class12","ug","pg","diploma"],
+    categories: ["sc"],
+    minScore: 0,
+    maxIncome: 250000,
+    gender: "any",
+    states: "all",
+    amount: "Compulsory non-refundable tuition fees + academic allowance (₹2,500 – ₹13,500/year)",
+    deadline: "30 Nov",
+    documents: ["Scheduled Caste (SC) certificate issued by competent authority","Annual family income certificate showing household income ≤ ₹2,50,000","Previous qualifying exam marksheet and current college fee receipt","NSP One-Time Registration (OTR) ID and Aadhaar-seeded bank account"],
+    steps: [
+      "Complete NSP One-Time Registration (OTR) on scholarships.gov.in",
+      "Select Post-Matric Scholarship for SC Students under your state/central portal",
+      "Upload caste certificate, income proof, and institutional bonafide document",
+      "Verify through college nodal officer and track PFMS DBT disbursement"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3275,6 +3297,7 @@ const DEADLINE_INFO = {
   "cm-super-75-jk-scholarship": { date: "2027-02-28" },
   "maharashtra-ebc-class11-12": { date: "2027-03-31" },
   "bihar-post-matric-sc-st": { date: "2027-09-30" },
+  "nsp-post-matric-sc": { date: "2027-11-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
