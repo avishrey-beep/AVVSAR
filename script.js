@@ -2887,6 +2887,28 @@ const SCHOLARSHIPS = [
       "Shortlisted candidates pass telephonic verification before final selection"
     ]
   }
+  ,
+  {
+    id: "nikon-scholarship-program",
+    name: "Nikon Scholarship Program",
+    provider: "Nikon India Private Limited",
+    type: "both",
+    levels: ["diploma","ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 50,
+    maxIncome: 600000,
+    gender: "any",
+    states: "all",
+    amount: "Up to ₹1,00,000 towards tuition fees for photography-related courses",
+    deadline: "31 Dec",
+    documents: ["Class 12 pass marksheet","Enrollment proof in a recognized photography course (duration ≥ 3 months)","Family income certificate proving annual income below ₹6,00,000","Portfolio of original photographs and statement of purpose","Aadhaar card and bank passbook copy"],
+    steps: [
+      "Apply online via the Nikon Scholarship portal during the open cycle",
+      "Upload proof of enrollment in an accredited photography / visual arts program",
+      "Submit family income documentation and creative photography portfolio",
+      "Jury evaluates need and creative aptitude followed by telephonic interview"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3022,6 +3044,7 @@ const DEADLINE_INFO = {
   "ficci-flo-scholarship": { rolling: true },
   "ongc-scholarship-obc-ews": { date: "2027-01-15" },
   "lic-hfl-vidyadhan-scholarship": { date: "2027-09-30" },
+  "nikon-scholarship-program": { date: "2027-12-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
