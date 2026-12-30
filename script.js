@@ -2865,6 +2865,28 @@ const SCHOLARSHIPS = [
       "ONGC publishes zone-wise merit lists and transfers ₹48,000 annually via DBT"
     ]
   }
+  ,
+  {
+    id: "lic-hfl-vidyadhan-scholarship",
+    name: "LIC HFL Vidyadhan Scholarship",
+    provider: "LIC Housing Finance Limited (CSR)",
+    type: "both",
+    levels: ["class12","ug","pg"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 60,
+    maxIncome: 360000,
+    gender: "any",
+    states: "all",
+    amount: "₹15,000/year (Class 11–12), ₹25,000/year (UG), and ₹20,000–₹30,000/year (PG)",
+    deadline: "30 Sep",
+    documents: ["Previous qualifying exam marksheet (minimum 60% aggregate)","Current academic year admission letter / bonafide certificate / fee receipt","Family income proof showing annual household income ≤ ₹3,60,000","Crisis proof (if applicable, e.g., single-parent or medical hardship)","Aadhaar card and bank account details"],
+    steps: [
+      "Register on the LIC HFL Vidyadhan online portal (Buddy4Study)",
+      "Select appropriate education category (Class 11–12, Graduation, or Post-Graduation)",
+      "Upload academic transcripts, income proof, and enrollment confirmation",
+      "Shortlisted candidates pass telephonic verification before final selection"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2999,6 +3021,7 @@ const DEADLINE_INFO = {
   "panasonic-ratti-chhatr-scholarship": { date: "2027-08-31" },
   "ficci-flo-scholarship": { rolling: true },
   "ongc-scholarship-obc-ews": { date: "2027-01-15" },
+  "lic-hfl-vidyadhan-scholarship": { date: "2027-09-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
