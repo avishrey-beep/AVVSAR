@@ -3239,6 +3239,28 @@ const SCHOLARSHIPS = [
       "Submit joining attestation via host supervisor and registrar to initiate monthly stipend"
     ]
   }
+  ,
+  {
+    id: "dst-inspire-phd-fellowship",
+    name: "DST INSPIRE Fellowship for Doctoral Research (PhD)",
+    provider: "Department of Science & Technology (DST), Govt. of India",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 70,
+    maxIncome: null,
+    gender: "any",
+    states: "all",
+    amount: "₹37,000/month (JRF) rising to ₹42,000/month (SRF) + HRA + ₹20,000/year research contingency",
+    deadline: "30 Sep",
+    documents: ["University 1st-rank certificate at PG level (70%+ marks) OR INSPIRE SHE Scholar certificate","Provisional or confirmed full-time PhD admission letter in Basic/Applied Sciences or Engineering","Detailed PhD research proposal endorsed by research supervisor","Endorsement certificate from Host University Registrar and Aadhaar card"],
+    steps: [
+      "Verify eligibility as an INSPIRE Scholar (70%+ in M.Sc) or university 1st-rank holder in PG STEM",
+      "Enroll in a full-time PhD program at a recognized Indian university or institute",
+      "Apply online on the DST INSPIRE portal (online-inspire.gov.in) with research synopsis",
+      "DST expert panel evaluates proposal and releases 5-year doctoral fellowship award"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3390,6 +3412,7 @@ const DEADLINE_INFO = {
   "ugc-single-girl-child-phd-fellowship": { rolling: true },
   "csir-ugc-net-jrf-fellowship": { date: "2027-06-15" },
   "icmr-jrf-fellowship": { date: "2027-07-31" },
+  "dst-inspire-phd-fellowship": { date: "2027-09-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
