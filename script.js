@@ -3503,6 +3503,28 @@ const SCHOLARSHIPS = [
       "YTB evaluation board reviews research feasibility and notifies selected researchers"
     ]
   }
+  ,
+  {
+    id: "mext-japan-university-recommendation",
+    name: "Japanese Government (MEXT) University-Recommended Research Scholarship",
+    provider: "Ministry of Education, Culture, Sports, Science and Technology (MEXT), Japan",
+    type: "merit",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "100% tuition exemption + ¥143,000–¥145,000/month stipend + round-trip international airfare",
+    deadline: "30 Apr",
+    documents: ["Application for graduate admission and MEXT nomination at a participating Japanese university","Detailed Field of Study and Research Plan for Master's or Doctoral research","Certified bachelor's/master's transcripts showing top-25% academic standing","Recommendation letter addressed to the Japanese University President and valid passport"],
+    steps: [
+      "Contact a prospective academic supervisor at a Japanese university participating in MEXT University Recommendation",
+      "Apply directly to the Japanese university graduate school requesting MEXT nomination",
+      "University selection committee interviews applicants and forwards top nominees to MEXT Tokyo",
+      "MEXT announces final scholarship confirmation ahead of September/October Japanese academic intake"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3666,6 +3688,7 @@ const DEADLINE_INFO = {
   "orange-knowledge-programme-nl": { date: "2027-03-31" },
   "aga-khan-foundation-scholarship": { date: "2027-03-31" },
   "turkiye-research-scholarship": { date: "2027-03-31" },
+  "mext-japan-university-recommendation": { date: "2027-04-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
