@@ -3173,6 +3173,28 @@ const SCHOLARSHIPS = [
       "Institute verifies enrollment and MSJE releases full fee and living allowance via DBT"
     ]
   }
+  ,
+  {
+    id: "ugc-single-girl-child-phd-fellowship",
+    name: "UGC Savitribai Jyotirao Phule Fellowship for Single Girl Child (PhD)",
+    provider: "University Grants Commission (UGC)",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 55,
+    maxIncome: null,
+    gender: "girl",
+    states: "all",
+    amount: "₹37,000/month (JRF, first 2 years) and ₹42,000/month (SRF, remaining tenure) + HRA + contingency",
+    deadline: "Rolling / UGC call",
+    documents: ["Affidavit on ₹100 non-judicial stamp paper confirming single girl child status of parents","PhD registration / admission confirmation letter in a recognized Indian university","Postgraduate degree marksheets (minimum 55% aggregate)","Research synopsis approved by university research committee","Aadhaar card and bank passbook copy"],
+    steps: [
+      "Secure full-time PhD admission in a UGC-recognized Indian university/institute",
+      "Apply online on the UGC scholarship portal (frg.ugc.ac.in) when SJSGC cycle opens",
+      "Upload attested single girl child affidavit, PG transcripts, and research synopsis",
+      "Obtain forwarding certificate from university Registrar before final UGC selection"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3321,6 +3343,7 @@ const DEADLINE_INFO = {
   "bihar-post-matric-sc-st": { date: "2027-09-30" },
   "nsp-post-matric-sc": { date: "2027-11-30" },
   "pm-yasasvi-top-class-college": { date: "2027-11-30" },
+  "ugc-single-girl-child-phd-fellowship": { rolling: true },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
