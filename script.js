@@ -2821,6 +2821,28 @@ const SCHOLARSHIPS = [
       "Selected IIT scholars receive annual financial assistance throughout their 4-year B.Tech"
     ]
   }
+  ,
+  {
+    id: "ficci-flo-scholarship",
+    name: "FICCI FLO Scholarship for Women",
+    provider: "FICCI Ladies Organisation (FLO)",
+    type: "both",
+    levels: ["ug","pg"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 70,
+    maxIncome: 500000,
+    gender: "girl",
+    states: "all",
+    amount: "Up to ₹50,000 per year covering college tuition and professional skill development",
+    deadline: "Rolling / Chapter cycles",
+    documents: ["Academic transcripts of Class 12 / graduation with strong academic merit","Admission confirmation or bonafide certificate from recognized university/college","Family income certificate and single girl child / need supporting declaration","Statement of purpose and two passport-size photographs","Aadhaar card and bank passbook copy"],
+    steps: [
+      "Check regional FICCI FLO chapter scholarship announcement and eligibility circular",
+      "Submit scholarship application form along with academic and income documentation",
+      "Shortlisted female candidates attend panel interview with FLO education committee",
+      "Selected scholars receive direct tuition fee disbursement and mentorship"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2953,6 +2975,7 @@ const DEADLINE_INFO = {
   "aditya-birla-capital-scholarship": { date: "2027-09-30" },
   "swami-dayanand-merit-scholarship": { date: "2027-12-31" },
   "panasonic-ratti-chhatr-scholarship": { date: "2027-08-31" },
+  "ficci-flo-scholarship": { rolling: true },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
