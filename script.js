@@ -3437,6 +3437,28 @@ const SCHOLARSHIPS = [
       "Selected awardees receive full Australian university placement and pre-departure briefing"
     ]
   }
+  ,
+  {
+    id: "orange-knowledge-programme-nl",
+    name: "Orange Knowledge Programme & NL Scholarship (Netherlands)",
+    provider: "Nuffic / Dutch Ministry of Foreign Affairs & Education",
+    type: "merit",
+    levels: ["pg"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 70,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Full tuition, visa & living allowance (OKP) or €5,000 initial study grant (NL Scholarship)",
+    deadline: "31 Mar",
+    documents: ["Admission offer or application to a participating Dutch research/applied sciences university","Academic transcripts and motivational letter","Employer statement / work experience verification (required for OKP short/Master tracks)","Valid Indian passport and English proficiency scorecard"],
+    steps: [
+      "Verify participating Dutch university and eligible Master's / short-course program via Study in NL",
+      "Apply for academic admission and request NL / Nuffic scholarship nomination before institutional deadline",
+      "Submit employer endorsement and motivation dossier via Dutch institution portal",
+      "Dutch institutions and Nuffic announce selected international scholars in May"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3597,6 +3619,7 @@ const DEADLINE_INFO = {
   "inlaks-shivdasani-scholarship": { date: "2027-03-31" },
   "felix-scholarship-uk": { date: "2027-01-31" },
   "australia-awards-scholarship": { date: "2027-04-30" },
+  "orange-knowledge-programme-nl": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
