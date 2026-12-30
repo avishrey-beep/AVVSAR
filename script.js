@@ -3305,6 +3305,28 @@ const SCHOLARSHIPS = [
       "Shortlisted scholars attend national interviews in New Delhi for final USIEF selection"
     ]
   }
+  ,
+  {
+    id: "daad-epos-scholarship",
+    name: "DAAD EPOS Development-Related Postgraduate Scholarship",
+    provider: "German Academic Exchange Service (DAAD)",
+    type: "merit",
+    levels: ["pg","phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 70,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Monthly stipend of €934 (Master's) or €1,300 (PhD) + travel allowance + health insurance + rent subsidy",
+    deadline: "30 Sep",
+    documents: ["Completed DAAD EPOS application form and Europass curriculum vitae (CV)","Bachelor's/Master's degree certificate and academic transcripts (normally upper third of class)","Proof of at least 2 years of relevant professional/development work experience","Letter of motivation referencing current occupation and development impact","Employer reference letters and English/German proficiency certificates"],
+    steps: [
+      "Choose up to three eligible development-related postgraduate courses from the official DAAD EPOS list",
+      "Prepare Europass CV, motivation letter, and verified work experience certificates",
+      "Submit complete application directly to the respective German university course coordinator",
+      "University selection boards nominate top candidates to DAAD for final funding approval"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3459,6 +3481,7 @@ const DEADLINE_INFO = {
   "dst-inspire-phd-fellowship": { date: "2027-09-30" },
   "pmrf-research-fellowship": { rolling: true },
   "fulbright-nehru-doctoral-research": { date: "2027-07-01" },
+  "daad-epos-scholarship": { date: "2027-09-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
