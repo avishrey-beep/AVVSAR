@@ -3481,6 +3481,28 @@ const SCHOLARSHIPS = [
       "Shortlisted candidates undergo local and international committee interviews in June/July"
     ]
   }
+  ,
+  {
+    id: "turkiye-research-scholarship",
+    name: "Türkiye Scholarships – Research Scholarship",
+    provider: "Presidency for Turks Abroad and Related Communities (YTB), Türkiye",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "Monthly research stipend of TRY 37,000 for 3 to 12 months of collaborative research in Türkiye",
+    deadline: "31 Mar (Quarterly cycles)",
+    documents: ["PhD enrollment (dissertation stage) or PhD completion certificate","Official acceptance/invitation letter from a host Turkish university faculty member","Detailed collaborative research proposal and academic CV with publications","Academic transcripts and valid Indian passport"],
+    steps: [
+      "Secure a formal host research invitation from a Turkish university professor",
+      "Register on the Türkiye Scholarships portal (tbbs.turkiyeburslari.gov.tr) during quarterly window",
+      "Upload research proposal, host invitation, PhD records, and academic CV",
+      "YTB evaluation board reviews research feasibility and notifies selected researchers"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3643,6 +3665,7 @@ const DEADLINE_INFO = {
   "australia-awards-scholarship": { date: "2027-04-30" },
   "orange-knowledge-programme-nl": { date: "2027-03-31" },
   "aga-khan-foundation-scholarship": { date: "2027-03-31" },
+  "turkiye-research-scholarship": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
