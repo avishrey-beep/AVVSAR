@@ -3019,6 +3019,28 @@ const SCHOLARSHIPS = [
       "Trust panel reviews financial need and credits approved tuition support"
     ]
   }
+  ,
+  {
+    id: "savitribai-phule-scholarship-mh",
+    name: "Savitribai Phule Scholarship for SC, VJNT & SBC Girl Students",
+    provider: "Social Justice & Special Assistance Department, Government of Maharashtra",
+    type: "need",
+    levels: ["class10","class12"],
+    categories: ["sc","obc","nomadic"],
+    minScore: 0,
+    maxIncome: 0,
+    gender: "girl",
+    states: ["Maharashtra","MH"],
+    amount: "₹600 – ₹1,000 per annum (10 months) directly credited with zero income cap",
+    deadline: "31 Mar",
+    documents: ["Maharashtra domicile certificate","Caste certificate (SC / VJNT / SBC) issued by Maharashtra revenue authority","School enrollment / bonafide certificate for Classes 5 to 10 (extended to higher secondary)","Aadhaar card linked with student bank account"],
+    steps: [
+      "Register on the Maharashtra MahaDBT 2.0 portal (mahadbt.maharashtra.gov.in)",
+      "School Headmaster / Principal enters and verifies eligible girl student details",
+      "Link student Aadhaar number to an active bank account for DBT seeding",
+      "Social Welfare Department verifies and disburses monthly installments"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3160,6 +3182,7 @@ const DEADLINE_INFO = {
   "marubeni-india-merit-cum-means": { date: "2027-01-31" },
   "south-indian-bank-scholarship": { date: "2027-12-31" },
   "tata-trusts-engineering-grant": { date: "2027-10-31" },
+  "savitribai-phule-scholarship-mh": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
