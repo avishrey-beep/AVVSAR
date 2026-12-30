@@ -3195,6 +3195,28 @@ const SCHOLARSHIPS = [
       "Obtain forwarding certificate from university Registrar before final UGC selection"
     ]
   }
+  ,
+  {
+    id: "csir-ugc-net-jrf-fellowship",
+    name: "CSIR-UGC NET Junior Research Fellowship (JRF)",
+    provider: "Council of Scientific & Industrial Research (CSIR) / NTA",
+    type: "merit",
+    levels: ["phd"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 55,
+    maxIncome: null,
+    gender: "any",
+    states: "all",
+    amount: "₹37,000/month (JRF) rising to ₹42,000/month (SRF) + HRA + ₹20,000 annual contingency grant",
+    deadline: "15 Jun",
+    documents: ["M.Sc / Integrated BS-MS / B.Tech degree certificate with minimum 55% marks (50% SC/ST/OBC-NCL)","Valid CSIR-UGC NET JRF Award Letter issued by CSIR HRDG","PhD enrollment confirmation at a recognized university or CSIR/national research lab","Aadhaar card and bank account details"],
+    steps: [
+      "Appear for and qualify the biannual Joint CSIR-UGC NET examination in the JRF category",
+      "Download the official CSIR JRF Award Letter from the CSIR HRDG portal",
+      "Enroll in a PhD program in Chemical, Earth, Life, Mathematical, or Physical Sciences within 2 years",
+      "Submit joining report through host university to activate monthly fellowship disbursement"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3344,6 +3366,7 @@ const DEADLINE_INFO = {
   "nsp-post-matric-sc": { date: "2027-11-30" },
   "pm-yasasvi-top-class-college": { date: "2027-11-30" },
   "ugc-single-girl-child-phd-fellowship": { rolling: true },
+  "csir-ugc-net-jrf-fellowship": { date: "2027-06-15" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
