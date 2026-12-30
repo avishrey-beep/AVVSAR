@@ -2975,6 +2975,28 @@ const SCHOLARSHIPS = [
       "Final awardees receive direct bank transfer towards college fees"
     ]
   }
+  ,
+  {
+    id: "south-indian-bank-scholarship",
+    name: "South Indian Bank CSR Scholarship",
+    provider: "South Indian Bank",
+    type: "both",
+    levels: ["ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 85,
+    maxIncome: 150000,
+    gender: "any",
+    states: ["Kerala","KL","Tamil Nadu","TN","Karnataka","KA","Andhra Pradesh","AP","Telangana","TG","Maharashtra","MH","Delhi","DL"],
+    amount: "Full tuition & hostel/mess fee support for meritorious low-income undergraduates",
+    deadline: "31 Dec",
+    documents: ["Class 10 and Class 12 marksheets with minimum 85% marks","Proof of admission in government/aided/recognized university undergraduate degree","Family income certificate showing gross annual income below ₹1,50,000","Domicile proof and South Indian Bank savings account details"],
+    steps: [
+      "Check eligibility notification on the South Indian Bank CSR Scholarship portal",
+      "Submit application form with certified marksheets, income certificate, and fee structure",
+      "Regional bank committee conducts document verification and family assessment",
+      "Selected students receive tuition and hostel fee support until course completion"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3114,6 +3136,7 @@ const DEADLINE_INFO = {
   "oaknorth-stem-scholarship": { date: "2027-01-31" },
   "idfc-first-bank-mba-scholarship": { date: "2027-08-31" },
   "marubeni-india-merit-cum-means": { date: "2027-01-31" },
+  "south-indian-bank-scholarship": { date: "2027-12-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
