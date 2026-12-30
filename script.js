@@ -2777,6 +2777,28 @@ const SCHOLARSHIPS = [
       "Shortlisted candidates attend telephonic interview before grant disbursal"
     ]
   }
+  ,
+  {
+    id: "swami-dayanand-merit-scholarship",
+    name: "Swami Dayanand Education Foundation Merit-cum-Means Scholarship",
+    provider: "Swami Dayanand Education Foundation",
+    type: "both",
+    levels: ["ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 80,
+    maxIncome: 800000,
+    gender: "any",
+    states: "all",
+    amount: "Up to ₹50,000 per year (up to ₹2,00,000 across 4 years for STEM, Medical & Architecture)",
+    deadline: "31 Dec",
+    documents: ["Class 10 and Class 12 marksheets (80%+ or 8.0 CGPA) and JEE/NEET rank card","College admission letter and tuition fee receipts","Family income proof (ITR / salary slip / Tehsildar income certificate ≤ ₹8,00,000)","Electricity bills of last 6 months and residential photos","Aadhaar card and student bank passbook copy"],
+    steps: [
+      "Create applicant profile on the Swami Dayanand Education Foundation portal",
+      "Upload academic records, entrance exam rank, income proof, and college fee receipts",
+      "Pass initial eligibility screening and document verification",
+      "Attend virtual video interview with the selection board for scholarship award"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -2907,6 +2929,7 @@ const DEADLINE_INFO = {
   "jagananna-vidya-deevena-ap": { date: "2027-01-31" },
   "kerala-suvarna-jubilee-scholarship": { date: "2026-12-31" },
   "aditya-birla-capital-scholarship": { date: "2027-09-30" },
+  "swami-dayanand-merit-scholarship": { date: "2027-12-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
