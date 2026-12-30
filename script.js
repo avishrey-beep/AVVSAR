@@ -3063,6 +3063,28 @@ const SCHOLARSHIPS = [
       "Head of Department / University verifies records for monthly DBT release"
     ]
   }
+  ,
+  {
+    id: "cm-super-75-jk-scholarship",
+    name: "Chief Minister's Super-75 Scholarship Scheme (Jammu & Kashmir)",
+    provider: "Higher Education Department, Government of Jammu & Kashmir",
+    type: "both",
+    levels: ["ug","pg"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 75,
+    maxIncome: 600000,
+    gender: "girl",
+    states: ["JK","LA","Other"],
+    amount: "Up to ₹1,00,000 per year covering tuition, hostel, and books for top-ranked J&K girls",
+    deadline: "28 Feb",
+    documents: ["Jammu & Kashmir domicile certificate","Class 12 / Graduation marksheets and national entrance rank card (NEET / JEE / GATE / NET)","Family income certificate showing income below ₹6,00,000","Admission proof in Medicine, Engineering, Nursing, MBA, or IT"],
+    steps: [
+      "Apply online through the J&K Higher Education / Mission Youth scholarship portal",
+      "Upload J&K domicile certificate, entrance rank scorecard, and fee structure",
+      "State screening committee ranks meritorious applicants from economically weaker sections",
+      "Selected Super-75 women scholars receive annual grant directly to cover educational expenses"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3206,6 +3228,7 @@ const DEADLINE_INFO = {
   "tata-trusts-engineering-grant": { date: "2027-10-31" },
   "savitribai-phule-scholarship-mh": { date: "2027-03-31" },
   "kanyashree-prakalpa-k3-wb": { rolling: true },
+  "cm-super-75-jk-scholarship": { date: "2027-02-28" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
