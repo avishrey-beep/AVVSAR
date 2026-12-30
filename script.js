@@ -2931,6 +2931,28 @@ const SCHOLARSHIPS = [
       "Selected scholars receive direct reimbursement towards STEM tuition expenses"
     ]
   }
+  ,
+  {
+    id: "idfc-first-bank-mba-scholarship",
+    name: "IDFC FIRST Bank MBA Scholarship",
+    provider: "IDFC FIRST Bank",
+    type: "both",
+    levels: ["pg"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 60,
+    maxIncome: 600000,
+    gender: "any",
+    states: "all",
+    amount: "₹2,00,000 across 2 years (₹1,00,000 per year) towards full-time MBA tuition",
+    deadline: "31 Aug",
+    documents: ["Admission offer letter for 1st year of 2-year full-time MBA at a partner B-school","Graduation marksheets and entrance exam scorecard (CAT / XAT / NMAT / SNAP)","Family income certificate / ITR confirming gross household income ≤ ₹6,00,000","College tuition fee structure and receipt","PAN card, Aadhaar card, and bank passbook copy"],
+    steps: [
+      "Verify that your MBA institution is listed among IDFC FIRST Bank partner B-schools",
+      "Register and submit the online scholarship application form",
+      "Upload admission offer, graduation transcripts, and income verification documents",
+      "Shortlisted MBA students undergo document validation and selection review"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3068,6 +3090,7 @@ const DEADLINE_INFO = {
   "lic-hfl-vidyadhan-scholarship": { date: "2027-09-30" },
   "nikon-scholarship-program": { date: "2027-12-31" },
   "oaknorth-stem-scholarship": { date: "2027-01-31" },
+  "idfc-first-bank-mba-scholarship": { date: "2027-08-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
