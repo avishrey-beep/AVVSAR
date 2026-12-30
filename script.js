@@ -2953,6 +2953,28 @@ const SCHOLARSHIPS = [
       "Shortlisted MBA students undergo document validation and selection review"
     ]
   }
+  ,
+  {
+    id: "marubeni-india-merit-cum-means",
+    name: "Marubeni India Meritorious Scholarship",
+    provider: "Marubeni India Private Limited",
+    type: "both",
+    levels: ["ug"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 75,
+    maxIncome: 400000,
+    gender: "any",
+    states: "all",
+    amount: "₹40,000 – ₹50,000 one-time grant for 1st-year full-time undergraduate students",
+    deadline: "31 Jan",
+    documents: ["Class 12 marksheet demonstrating minimum 75% aggregate marks","Admission letter and current fee receipt for 1st year regular UG course","Family income certificate proving household income ≤ ₹4,00,000 per year","Aadhaar card and student bank passbook copy"],
+    steps: [
+      "Submit online application on the Marubeni India Meritorious Scholarship portal",
+      "Upload attested Class 12 scorecard, college bonafide certificate, and income proof",
+      "Shortlisted candidates attend telephonic verification interview",
+      "Final awardees receive direct bank transfer towards college fees"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3091,6 +3113,7 @@ const DEADLINE_INFO = {
   "nikon-scholarship-program": { date: "2027-12-31" },
   "oaknorth-stem-scholarship": { date: "2027-01-31" },
   "idfc-first-bank-mba-scholarship": { date: "2027-08-31" },
+  "marubeni-india-merit-cum-means": { date: "2027-01-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
