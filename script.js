@@ -3107,6 +3107,28 @@ const SCHOLARSHIPS = [
       "College clerk verifies and forwards application to DHE for DBT disbursement"
     ]
   }
+  ,
+  {
+    id: "bihar-post-matric-sc-st",
+    name: "Bihar Post-Matric Scholarship for SC & ST Students",
+    provider: "SC & ST Welfare Department, Government of Bihar",
+    type: "need",
+    levels: ["class12","ug","pg","diploma"],
+    categories: ["sc","st"],
+    minScore: 0,
+    maxIncome: 300000,
+    gender: "any",
+    states: ["Bihar","BR"],
+    amount: "Full compulsory course fees reimbursement + annual maintenance allowance",
+    deadline: "30 Sep",
+    documents: ["Bihar residential/domicile certificate","SC or ST Caste Certificate issued by competent revenue officer","Family income certificate (≤ ₹3,00,000)","College bonafide certificate and official fee structure receipt","Aadhaar-seeded student bank passbook copy"],
+    steps: [
+      "Register on the Bihar SC/ST Post-Matric Scholarship portal (scstpmsonline.bihar.gov.in)",
+      "Complete personal profile, Aadhaar authentication, and bank account verification",
+      "Upload caste certificate, income certificate, bonafide, and fee receipt",
+      "Institution and District Welfare Officer approve application for direct DBT credit"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3252,6 +3274,7 @@ const DEADLINE_INFO = {
   "kanyashree-prakalpa-k3-wb": { rolling: true },
   "cm-super-75-jk-scholarship": { date: "2027-02-28" },
   "maharashtra-ebc-class11-12": { date: "2027-03-31" },
+  "bihar-post-matric-sc-st": { date: "2027-09-30" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
