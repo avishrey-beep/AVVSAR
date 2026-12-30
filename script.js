@@ -3327,6 +3327,28 @@ const SCHOLARSHIPS = [
       "University selection boards nominate top candidates to DAAD for final funding approval"
     ]
   }
+  ,
+  {
+    id: "commonwealth-masters-scholarship-uk",
+    name: "Commonwealth Master's Scholarship (UK)",
+    provider: "Commonwealth Scholarship Commission (CSC) & Ministry of Education, India",
+    type: "both",
+    levels: ["pg"],
+    categories: ["general","obc","sc","st","ews"],
+    minScore: 60,
+    maxIncome: 0,
+    gender: "any",
+    states: "all",
+    amount: "100% UK tuition fees + £1,378–£1,690/month living stipend + warm clothing grant + round-trip airfare",
+    deadline: "15 Oct",
+    documents: ["Undergraduate honors degree transcript (minimum 60% / 2:1 equivalent)","Development impact statement addressing global Sustainable Development Goals","Two academic/professional reference letters submitted online","Proof of Indian citizenship (Indian Passport) and financial need statement","Applications/offers for eligible 1-year taught Master's courses in participating UK universities"],
+    steps: [
+      "Apply simultaneously on both the CSC Electronic Application System (EAS) and India's Ministry of Education SAKSHAT portal",
+      "Select up to three UK partner institutions and relevant development-aligned Master's programs",
+      "Ministry of Education India shortlists and nominates top applicants to CSC UK",
+      "CSC technical panel evaluates development impact and academic merit to award full scholarships"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3482,6 +3504,7 @@ const DEADLINE_INFO = {
   "pmrf-research-fellowship": { rolling: true },
   "fulbright-nehru-doctoral-research": { date: "2027-07-01" },
   "daad-epos-scholarship": { date: "2027-09-30" },
+  "commonwealth-masters-scholarship-uk": { date: "2027-10-15" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
