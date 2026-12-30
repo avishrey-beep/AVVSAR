@@ -3085,6 +3085,28 @@ const SCHOLARSHIPS = [
       "Selected Super-75 women scholars receive annual grant directly to cover educational expenses"
     ]
   }
+  ,
+  {
+    id: "maharashtra-ebc-class11-12",
+    name: "Maharashtra Merit Scholarship for Economically Backward Class Students (Class XI–XII)",
+    provider: "Directorate of Higher Education (DHE), Government of Maharashtra",
+    type: "both",
+    levels: ["class12"],
+    categories: ["general","ews"],
+    minScore: 50,
+    maxIncome: 800000,
+    gender: "any",
+    states: ["Maharashtra","MH"],
+    amount: "₹800 – ₹1,600 per year based on hosteller / day-scholar status and gender",
+    deadline: "31 Mar",
+    documents: ["SSC (Class 10) marksheet showing minimum 50% marks passed in first attempt","Maharashtra domicile certificate","Junior college bonafide certificate for Class XI or Class XII","Income certificate / EWS eligibility declaration and Aadhaar card"],
+    steps: [
+      "Log in to the MahaDBT 2.0 portal (mahadbt.maharashtra.gov.in) using Aadhaar profile",
+      "Select 'Merit Scholarships for Economically Backward Class Students' under DHE",
+      "Upload Class 10 marksheet, junior college enrollment proof, and hostel status (if applicable)",
+      "College clerk verifies and forwards application to DHE for DBT disbursement"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3229,6 +3251,7 @@ const DEADLINE_INFO = {
   "savitribai-phule-scholarship-mh": { date: "2027-03-31" },
   "kanyashree-prakalpa-k3-wb": { rolling: true },
   "cm-super-75-jk-scholarship": { date: "2027-02-28" },
+  "maharashtra-ebc-class11-12": { date: "2027-03-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
