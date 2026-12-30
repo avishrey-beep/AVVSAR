@@ -2997,6 +2997,28 @@ const SCHOLARSHIPS = [
       "Selected students receive tuition and hostel fee support until course completion"
     ]
   }
+  ,
+  {
+    id: "tata-trusts-engineering-grant",
+    name: "Tata Trusts Means Grant for Engineering & Technical Education",
+    provider: "Tata Trusts",
+    type: "both",
+    levels: ["ug","pg"],
+    categories: ["general","obc","sc","st","ews","minority"],
+    minScore: 60,
+    maxIncome: 450000,
+    gender: "any",
+    states: "all",
+    amount: "Up to ₹50,000 – ₹1,00,000 per year towards B.E./B.Tech/M.Tech tuition fees",
+    deadline: "31 Oct",
+    documents: ["Previous semester / academic year marksheets showing consistent academic standing","Current academic year tuition fee receipt and bonafide certificate from engineering college","Family income proof showing household earnings ≤ ₹4,50,000","Cancelled cheque / bank passbook copy and Aadhaar card"],
+    steps: [
+      "Apply online on the Tata Trusts Education Grants portal during the fall intake window",
+      "Select Engineering / Technical College Means Grant category",
+      "Upload fee receipts, verified academic transcripts, and income certificate",
+      "Trust panel reviews financial need and credits approved tuition support"
+    ]
+  }
 ];
 
 /* deadline dates (ISO) for the urgency radar — kept separate from the
@@ -3137,6 +3159,7 @@ const DEADLINE_INFO = {
   "idfc-first-bank-mba-scholarship": { date: "2027-08-31" },
   "marubeni-india-merit-cum-means": { date: "2027-01-31" },
   "south-indian-bank-scholarship": { date: "2027-12-31" },
+  "tata-trusts-engineering-grant": { date: "2027-10-31" },
 };
 SCHOLARSHIPS.forEach(s => {
   const info = DEADLINE_INFO[s.id] || {};
