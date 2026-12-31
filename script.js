@@ -1,41 +1,46 @@
 /* =========================================================
-   LOGIN GATE & GOOGLE SIGN-IN (client-side + Google GIS)
+   GOOGLE OAUTH LOGIN & GMAIL NOTIFICATION RELAY
+   Requires genuine Google Identity Services OAuth (accounts.google.com)
+   and dispatches a login confirmation email via Google Apps Script.
    ========================================================= */
 const LOGIN_KEY = "avsar_user";
 const GOOGLE_CLIENT_ID_KEY = "avsar_google_client_id";
-const GOOGLE_ACCOUNTS_KEY = "avsar_google_accounts";
+const GOOGLE_MAILER_URL_KEY = "avsar_google_mailer_url";
 
 const loginScreen = document.getElementById("loginScreen");
-const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
-const guestBtn = document.getElementById("guestBtn");
 const navUser = document.getElementById("navUser");
 const navAvatar = document.getElementById("navAvatar");
 const navAvatarBadge = document.getElementById("navAvatarBadge");
 const navAuthPill = document.getElementById("navAuthPill");
+const authEmailBanner = document.getElementById("authEmailBanner");
 const logoutBtn = document.getElementById("logoutBtn");
 
 const googleGisButton = document.getElementById("googleGisButton");
 const googleLoginBtn = document.getElementById("googleLoginBtn");
 const googleStatusBadge = document.getElementById("googleStatusBadge");
+const googleAuthStatus = document.getElementById("googleAuthStatus");
+const googleSetupNotice = document.getElementById("googleSetupNotice");
 const googleConfigTrigger = document.getElementById("googleConfigTrigger");
-const googleAuthModal = document.getElementById("googleAuthModal");
+const googleConfigModal = document.getElementById("googleConfigModal");
 const googleModalClose = document.getElementById("googleModalClose");
-const googleSavedAccountsWrap = document.getElementById("googleSavedAccountsWrap");
-const googleSavedAccounts = document.getElementById("googleSavedAccounts");
-const googleDemoForm = document.getElementById("googleDemoForm");
-const googleNameInput = document.getElementById("googleNameInput");
-const googleEmailInput = document.getElementById("googleEmailInput");
-const googleModalError = document.getElementById("googleModalError");
-const googleOAuthSetup = document.getElementById("googleOAuthSetup");
 const googleOriginHint = document.getElementById("googleOriginHint");
 const googleClientIdInput = document.getElementById("googleClientIdInput");
-const saveGoogleClientIdBtn = document.getElementById("saveGoogleClientIdBtn");
-const clearGoogleClientIdBtn = document.getElementById("clearGoogleClientIdBtn");
+const googleMailerUrlInput = document.getElementById("googleMailerUrlInput");
+const saveGoogleConfigBtn = document.getElementById("saveGoogleConfigBtn");
+const clearGoogleConfigBtn = document.getElementById("clearGoogleConfigBtn");
 const googleConfigMsg = document.getElementById("googleConfigMsg");
+const googleMetaSnippetWrap = document.getElementById("googleMetaSnippetWrap");
+const googleMetaSnippet = document.getElementById("googleMetaSnippet");
 
 function isValidGoogleClientId(id){
   return typeof id === "string" && /^[a-zA-Z0-9._-]+\.apps\.googleusercontent\.com$/i.test(id.trim());
+}
+
+function isValidAppsScriptUrl(url){
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  return /^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/i.test(trimmed);
 }
 
 function getGoogleClientId(){
@@ -51,6 +56,23 @@ function getGoogleClientId(){
   try {
     const stored = localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || "";
     if (isValidGoogleClientId(stored)) return stored.trim();
+  } catch (e) { /* storage unavailable */ }
+  return "";
+}
+
+function getMailerUrl(){
+  if (typeof window !== "undefined" && isValidAppsScriptUrl(window.AVSAR_MAILER_URL)){
+    return window.AVSAR_MAILER_URL.trim();
+  }
+  if (typeof document !== "undefined"){
+    const meta = document.querySelector('meta[name="avsar-login-mailer-url"]');
+    if (meta && isValidAppsScriptUrl(meta.content)){
+      return meta.content.trim();
+    }
+  }
+  try {
+    const stored = localStorage.getItem(GOOGLE_MAILER_URL_KEY) || "";
+    if (isValidAppsScriptUrl(stored)) return stored.trim();
   } catch (e) { /* storage unavailable */ }
   return "";
 }
@@ -80,108 +102,115 @@ function decodeGoogleJwtPayload(token, expectedClientId){
     throw new Error("Google token audience mismatch.");
   }
   if (!payload.email) throw new Error("Google account email missing.");
+  const emailVerified = payload.email_verified === true || payload.email_verified === "true";
+  if (!emailVerified){
+    throw new Error("Please use a verified Google email address.");
+  }
   return {
     name: payload.name || payload.given_name || payload.email.split("@")[0],
     email: payload.email,
     picture: payload.picture || "",
     sub: payload.sub || "",
-    emailVerified: !!payload.email_verified
+    emailVerified: true
   };
 }
 
-function getSavedGoogleAccounts(){
-  try {
-    const raw = JSON.parse(localStorage.getItem(GOOGLE_ACCOUNTS_KEY) || "[]");
-    return Array.isArray(raw) ? raw.filter(a => a && a.email) : [];
-  } catch (e) {
-    return [];
+function isValidGoogleSession(user){
+  return !!(
+    user &&
+    user.authProvider === "google" &&
+    user.authMode === "oauth" &&
+    typeof user.email === "string" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) &&
+    user.emailVerified !== false
+  );
+}
+
+function setAuthStatus(message){
+  if (!googleAuthStatus) return;
+  if (!message){
+    googleAuthStatus.textContent = "";
+    googleAuthStatus.hidden = true;
+  } else {
+    googleAuthStatus.textContent = message;
+    googleAuthStatus.hidden = false;
   }
 }
 
-function saveGoogleAccount(acct){
-  if (!acct || !acct.email) return;
-  const emailLower = acct.email.toLowerCase();
-  const next = [
-    { name: acct.name || acct.email.split("@")[0], email: acct.email, picture: acct.picture || "", googleSub: acct.googleSub || "" },
-    ...getSavedGoogleAccounts().filter(a => a.email.toLowerCase() !== emailLower)
-  ].slice(0, 5);
-  try { localStorage.setItem(GOOGLE_ACCOUNTS_KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
+function setLoginError(message){
+  if (!loginError) return;
+  if (!message){
+    loginError.textContent = "";
+    loginError.hidden = true;
+  } else {
+    loginError.textContent = message;
+    loginError.hidden = false;
+  }
 }
 
-function renderSavedGoogleAccounts(){
-  if (!googleSavedAccounts || !googleSavedAccountsWrap) return;
-  const accounts = getSavedGoogleAccounts();
-  if (!accounts.length){
-    googleSavedAccountsWrap.hidden = true;
-    googleSavedAccounts.innerHTML = "";
+function updateEmailBanner(user, emailDelivery){
+  if (!authEmailBanner) return;
+  if (!user || !user.email){
+    authEmailBanner.hidden = true;
+    authEmailBanner.textContent = "";
     return;
   }
-  googleSavedAccountsWrap.hidden = false;
-  googleSavedAccounts.innerHTML = accounts.map((acct, idx) => {
-    const initial = (acct.name || acct.email || "G").trim().charAt(0).toUpperCase();
-    return `
-      <button type="button" class="google-account-chip" data-google-acct-idx="${idx}">
-        <span class="google-account-chip-avatar">${escapeHtml(initial)}</span>
-        <span class="google-account-chip-info">
-          <strong>${escapeHtml(acct.name || acct.email)}</strong>
-          <span>${escapeHtml(acct.email)}</span>
-        </span>
-      </button>`;
-  }).join("");
-
-  googleSavedAccounts.querySelectorAll("[data-google-acct-idx]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const acct = accounts[Number(btn.dataset.googleAcctIdx)];
-      if (!acct) return;
-      saveGoogleAccount(acct);
-      closeGoogleModal();
-      logIn({
-        name: acct.name,
-        email: acct.email,
-        picture: acct.picture || "",
-        authProvider: "google",
-        authMode: acct.googleSub ? "oauth" : "demo",
-        googleSub: acct.googleSub || ""
-      });
-    });
-  });
+  if (emailDelivery && emailDelivery.sent){
+    authEmailBanner.textContent = `Signed in via Google (${user.email}) · Login confirmation email sent to your Gmail.`;
+    authEmailBanner.classList.remove("is-warn");
+    authEmailBanner.hidden = false;
+  } else if (emailDelivery && emailDelivery.reason === "not_configured"){
+    authEmailBanner.textContent = `Signed in via Google (${user.email}) · Add your Apps Script Web App URL in OAuth & Gmail settings to send login emails to Gmail.`;
+    authEmailBanner.classList.add("is-warn");
+    authEmailBanner.hidden = false;
+  } else if (emailDelivery && emailDelivery.reason === "error"){
+    authEmailBanner.textContent = `Signed in via Google (${user.email}) · Gmail login alert could not be delivered right now.`;
+    authEmailBanner.classList.add("is-warn");
+    authEmailBanner.hidden = false;
+  } else {
+    authEmailBanner.textContent = `Signed in via Google (${user.email})`;
+    authEmailBanner.classList.remove("is-warn");
+    authEmailBanner.hidden = false;
+  }
 }
 
-function showApp(user){
+function showApp(user, emailDelivery){
+  if (!isValidGoogleSession(user)) return;
   if (typeof document !== "undefined" && document.body){
     document.body.classList.add("logged-in");
     document.body.classList.remove("pre-login");
   }
   if (navUser){
-    navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : "Hi, guest";
+    navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : user.email;
   }
-  const isGoogle = user && user.authProvider === "google";
-  if (navAuthPill) navAuthPill.hidden = !isGoogle;
+  if (navAuthPill) navAuthPill.hidden = false;
   if (navAvatar && navAvatarBadge){
-    if (isGoogle && user.picture){
+    if (user.picture){
       navAvatar.src = user.picture;
       navAvatar.alt = user.name || "Google profile";
       navAvatar.hidden = false;
       navAvatarBadge.hidden = true;
       navAvatar.onerror = () => {
         navAvatar.hidden = true;
-        navAvatarBadge.textContent = (user.name || "G").trim().charAt(0).toUpperCase();
+        navAvatarBadge.textContent = (user.name || user.email || "G").trim().charAt(0).toUpperCase();
         navAvatarBadge.hidden = false;
       };
-    } else if (isGoogle){
-      navAvatar.hidden = true;
-      navAvatarBadge.textContent = (user.name || "G").trim().charAt(0).toUpperCase();
-      navAvatarBadge.hidden = false;
     } else {
       navAvatar.hidden = true;
-      navAvatarBadge.hidden = true;
+      navAvatarBadge.textContent = (user.name || user.email || "G").trim().charAt(0).toUpperCase();
+      navAvatarBadge.hidden = false;
     }
   }
+  if (emailDelivery) updateEmailBanner(user, emailDelivery);
 }
 
-function logIn(user){
-  try { localStorage.setItem(LOGIN_KEY, JSON.stringify(user)); } catch (e) { /* storage unavailable, continue anyway */ }
-  showApp(user);
+function logIn(user, emailDelivery){
+  if (!isValidGoogleSession(user)){
+    setLoginError("Please sign in with a verified Google account.");
+    return;
+  }
+  try { localStorage.setItem(LOGIN_KEY, JSON.stringify(user)); } catch (e) { /* storage unavailable */ }
+  showApp(user, emailDelivery);
 }
 
 function logOut(){
@@ -195,106 +224,114 @@ function logOut(){
     document.body.classList.remove("logged-in");
     document.body.classList.add("pre-login");
   }
-  if (loginForm) loginForm.reset();
-  if (googleDemoForm) googleDemoForm.reset();
-  if (loginError) loginError.hidden = true;
-  if (googleModalError) googleModalError.hidden = true;
+  setLoginError("");
+  setAuthStatus("");
+  if (authEmailBanner){
+    authEmailBanner.hidden = true;
+    authEmailBanner.textContent = "";
+  }
   if (navAvatar) navAvatar.hidden = true;
   if (navAvatarBadge) navAvatarBadge.hidden = true;
   if (navAuthPill) navAuthPill.hidden = true;
-  document.getElementById("loginName")?.focus();
+  initGoogleIdentityServices();
 }
 
-function openGoogleModal(expandSetup){
-  if (!googleAuthModal) return;
-  renderSavedGoogleAccounts();
-  if (googleOriginHint && typeof window !== "undefined"){
-    const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "http://localhost:3000";
-    googleOriginHint.textContent = origin;
+async function sendLoginNotificationEmail(authTokens){
+  const mailerUrl = getMailerUrl();
+  if (!mailerUrl){
+    return { sent: false, reason: "not_configured" };
   }
-  if (googleClientIdInput){
-    googleClientIdInput.value = getGoogleClientId();
-  }
-  if (googleConfigMsg) googleConfigMsg.hidden = true;
-  if (googleModalError) googleModalError.hidden = true;
-  if (googleOAuthSetup) googleOAuthSetup.open = !!expandSetup;
-  googleAuthModal.classList.add("open");
-  googleAuthModal.setAttribute("aria-hidden", "false");
-  if (expandSetup && googleClientIdInput){
-    googleClientIdInput.focus();
-  } else if (googleNameInput){
-    googleNameInput.focus();
-  }
-}
-
-function closeGoogleModal(){
-  if (!googleAuthModal) return;
-  googleAuthModal.classList.remove("open");
-  googleAuthModal.setAttribute("aria-hidden", "true");
-}
-
-function handleGoogleCredentialResponse(response){
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
   try {
-    const profile = decodeGoogleJwtPayload(response?.credential, getGoogleClientId());
-    saveGoogleAccount({
-      name: profile.name,
-      email: profile.email,
-      picture: profile.picture,
-      googleSub: profile.sub
+    const res = await fetch(mailerUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      redirect: "follow",
+      signal: controller ? controller.signal : undefined,
+      body: JSON.stringify({
+        idToken: authTokens.idToken || "",
+        accessToken: authTokens.accessToken || "",
+        origin: typeof window !== "undefined" ? window.location.origin : "",
+        loginTime: new Date().toISOString()
+      })
     });
-    closeGoogleModal();
-    logIn({
+    if (!res.ok) return { sent: false, reason: "error" };
+    const data = await res.json().catch(() => ({ ok: true }));
+    if (data && data.ok === false) return { sent: false, reason: "error", detail: data.error };
+    return { sent: true, sentTo: data?.sentTo || "" };
+  } catch (e) {
+    return { sent: false, reason: "error" };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function handleGoogleCredentialResponse(response){
+  try {
+    setLoginError("");
+    setAuthStatus("Verifying Google account & sending login email…");
+    const profile = decodeGoogleJwtPayload(response?.credential, getGoogleClientId());
+    const user = {
       name: profile.name,
       email: profile.email,
       picture: profile.picture,
       authProvider: "google",
       authMode: "oauth",
-      googleSub: profile.sub
-    });
+      googleSub: profile.sub,
+      emailVerified: true
+    };
+    const delivery = await sendLoginNotificationEmail({ idToken: response.credential });
+    setAuthStatus("");
+    closeGoogleModal();
+    logIn(user, delivery);
   } catch (err) {
-    if (loginError){
-      loginError.textContent = err.message || "Google sign-in could not be verified.";
-      loginError.hidden = false;
-    }
+    setAuthStatus("");
+    setLoginError(err.message || "Google sign-in could not be verified.");
   }
 }
 
 function triggerGoogleOAuthTokenFlow(clientId){
-  if (!window.google?.accounts?.oauth2) return false;
+  if (typeof window === "undefined" || !window.google?.accounts?.oauth2) return false;
   try {
     const client = window.google.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope: "openid email profile",
+      prompt: "select_account",
       callback: async (tokenResponse) => {
         if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token){
-          if (loginError){
-            loginError.textContent = "Google sign-in was cancelled or denied.";
-            loginError.hidden = false;
-          }
+          setAuthStatus("");
+          setLoginError("Google sign-in was cancelled or denied.");
           return;
         }
         try {
+          setLoginError("");
+          setAuthStatus("Loading Google profile & sending login email…");
           const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
             headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
           });
           if (!res.ok) throw new Error("Could not load Google profile.");
           const profile = await res.json();
+          const emailVerified = profile.email_verified === true || profile.email_verified === "true";
+          if (!profile.email || !emailVerified){
+            throw new Error("Please choose a verified Google account.");
+          }
           const user = {
             name: profile.name || profile.given_name || profile.email.split("@")[0],
             email: profile.email,
             picture: profile.picture || "",
             authProvider: "google",
             authMode: "oauth",
-            googleSub: profile.sub || ""
+            googleSub: profile.sub || "",
+            emailVerified: true
           };
-          saveGoogleAccount(user);
+          const delivery = await sendLoginNotificationEmail({ accessToken: tokenResponse.access_token });
+          setAuthStatus("");
           closeGoogleModal();
-          logIn(user);
+          logIn(user, delivery);
         } catch (e) {
-          if (loginError){
-            loginError.textContent = "Failed to fetch Google account profile.";
-            loginError.hidden = false;
-          }
+          setAuthStatus("");
+          setLoginError(e.message || "Failed to verify Google account.");
         }
       }
     });
@@ -305,19 +342,62 @@ function triggerGoogleOAuthTokenFlow(clientId){
   }
 }
 
+function renderMetaSnippet(clientId, mailerUrl){
+  if (!googleMetaSnippetWrap || !googleMetaSnippet) return;
+  if (!clientId && !mailerUrl){
+    googleMetaSnippetWrap.hidden = true;
+    return;
+  }
+  googleMetaSnippetWrap.hidden = false;
+  googleMetaSnippet.textContent =
+    `<meta name="google-signin-client_id" content="${clientId}">\n` +
+    `<meta name="avsar-login-mailer-url" content="${mailerUrl}">`;
+}
+
+function openGoogleModal(){
+  if (!googleConfigModal) return;
+  if (googleOriginHint && typeof window !== "undefined"){
+    const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "https://avishrey-beep.github.io";
+    googleOriginHint.textContent = origin;
+  }
+  const clientId = getGoogleClientId();
+  const mailerUrl = getMailerUrl();
+  if (googleClientIdInput) googleClientIdInput.value = clientId;
+  if (googleMailerUrlInput) googleMailerUrlInput.value = mailerUrl;
+  renderMetaSnippet(clientId, mailerUrl);
+  if (googleConfigMsg) googleConfigMsg.hidden = true;
+  googleConfigModal.classList.add("open");
+  googleConfigModal.setAttribute("aria-hidden", "false");
+  googleClientIdInput?.focus();
+}
+
+function closeGoogleModal(){
+  if (!googleConfigModal) return;
+  googleConfigModal.classList.remove("open");
+  googleConfigModal.setAttribute("aria-hidden", "true");
+}
+
 function initGoogleIdentityServices(){
   const clientId = getGoogleClientId();
+  const mailerUrl = getMailerUrl();
   const gisLoaded = typeof window !== "undefined" && !!window.google?.accounts?.id;
 
+  if (googleSetupNotice){
+    googleSetupNotice.hidden = !!clientId;
+  }
+
   if (googleStatusBadge){
-    if (clientId && gisLoaded){
-      googleStatusBadge.textContent = "Live Google OAuth ready";
+    if (clientId && gisLoaded && mailerUrl){
+      googleStatusBadge.textContent = "Google OAuth + Gmail Active";
+      googleStatusBadge.classList.add("is-live");
+    } else if (clientId && gisLoaded){
+      googleStatusBadge.textContent = "Live Google OAuth Ready";
       googleStatusBadge.classList.add("is-live");
     } else if (clientId){
-      googleStatusBadge.textContent = "Google OAuth configured";
+      googleStatusBadge.textContent = "Google OAuth Configured";
       googleStatusBadge.classList.add("is-live");
     } else {
-      googleStatusBadge.textContent = "Quick Google Sign-In";
+      googleStatusBadge.textContent = "OAuth Setup Needed";
       googleStatusBadge.classList.remove("is-live");
     }
   }
@@ -335,7 +415,7 @@ function initGoogleIdentityServices(){
         theme: "outline",
         size: "large",
         type: "standard",
-        text: "continue_with",
+        text: "signin_with",
         shape: "rectangular",
         width: 344
       });
@@ -343,7 +423,7 @@ function initGoogleIdentityServices(){
       if (googleLoginBtn) googleLoginBtn.hidden = true;
       return;
     } catch (e) {
-      // Fall back to custom Google Sign-In button if GIS render fails
+      // Fall back to custom Sign in with Google button if GIS render fails
     }
   }
 
@@ -355,128 +435,110 @@ if (typeof window !== "undefined"){
   window.onGoogleLibraryLoad = () => initGoogleIdentityServices();
 }
 
-/* restore existing session on load */
+/* restore existing verified Google OAuth session on load (clear legacy non-OAuth sessions) */
 (function restoreSession(){
   try {
     const saved = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null");
-    if (saved) showApp(saved);
-  } catch (e) { /* corrupted or unavailable storage, show login screen */ }
+    if (saved && isValidGoogleSession(saved)){
+      showApp(saved);
+    } else if (saved){
+      localStorage.removeItem(LOGIN_KEY);
+    }
+  } catch (e) { /* corrupted or unavailable storage */ }
   initGoogleIdentityServices();
 })();
 
-if (loginForm){
-  loginForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("loginName").value.trim();
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-    if (!name || !emailOk || password.length < 6){
-      loginError.textContent = !name
-        ? "Enter your name to continue."
-        : !emailOk
-          ? "Enter a valid email address."
-          : "Password needs to be at least 6 characters.";
-      loginError.hidden = false;
-      return;
-    }
-    loginError.hidden = true;
-    logIn({ name, email, authProvider: "passbook" });
-  });
-}
-
 if (googleLoginBtn){
   googleLoginBtn.addEventListener("click", () => {
+    setLoginError("");
     const clientId = getGoogleClientId();
-    if (clientId && triggerGoogleOAuthTokenFlow(clientId)){
+    if (!clientId){
+      openGoogleModal();
       return;
     }
-    openGoogleModal(false);
+    if (!triggerGoogleOAuthTokenFlow(clientId)){
+      setLoginError("Google Sign-In library is still loading or blocked. Please allow accounts.google.com and try again.");
+    }
   });
 }
 
 if (googleConfigTrigger){
-  googleConfigTrigger.addEventListener("click", () => openGoogleModal(true));
+  googleConfigTrigger.addEventListener("click", () => openGoogleModal());
 }
 
 if (googleModalClose){
   googleModalClose.addEventListener("click", closeGoogleModal);
 }
 
-if (googleAuthModal){
-  googleAuthModal.addEventListener("click", (e) => {
-    if (e.target === googleAuthModal) closeGoogleModal();
+if (googleConfigModal){
+  googleConfigModal.addEventListener("click", (e) => {
+    if (e.target === googleConfigModal) closeGoogleModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && googleAuthModal.classList.contains("open")){
+    if (e.key === "Escape" && googleConfigModal.classList.contains("open")){
       closeGoogleModal();
     }
   });
 }
 
-if (googleDemoForm){
-  googleDemoForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = (googleNameInput?.value || "").trim();
-    const email = (googleEmailInput?.value || "").trim();
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!name || !emailOk){
-      if (googleModalError){
-        googleModalError.textContent = !name
-          ? "Enter your Google account full name."
-          : "Enter a valid Google email address.";
-        googleModalError.hidden = false;
-      }
-      return;
-    }
-    if (googleModalError) googleModalError.hidden = true;
-    const user = { name, email, picture: "", authProvider: "google", authMode: "demo" };
-    saveGoogleAccount(user);
-    closeGoogleModal();
-    logIn(user);
-  });
-}
+if (saveGoogleConfigBtn){
+  saveGoogleConfigBtn.addEventListener("click", () => {
+    const rawClientId = (googleClientIdInput?.value || "").trim();
+    const rawMailerUrl = (googleMailerUrlInput?.value || "").trim();
 
-if (saveGoogleClientIdBtn){
-  saveGoogleClientIdBtn.addEventListener("click", () => {
-    const raw = (googleClientIdInput?.value || "").trim();
-    if (!isValidGoogleClientId(raw)){
+    if (!isValidGoogleClientId(rawClientId)){
       if (googleConfigMsg){
-        googleConfigMsg.textContent = "Enter a valid Client ID ending in .apps.googleusercontent.com";
+        googleConfigMsg.textContent = "Enter a valid Google OAuth Client ID ending in .apps.googleusercontent.com";
         googleConfigMsg.classList.add("is-error");
         googleConfigMsg.hidden = false;
       }
       return;
     }
-    try { localStorage.setItem(GOOGLE_CLIENT_ID_KEY, raw); } catch (e) { /* ignore */ }
+    if (rawMailerUrl && !isValidAppsScriptUrl(rawMailerUrl)){
+      if (googleConfigMsg){
+        googleConfigMsg.textContent = "Mailer URL must be a valid Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)";
+        googleConfigMsg.classList.add("is-error");
+        googleConfigMsg.hidden = false;
+      }
+      return;
+    }
+
+    try {
+      localStorage.setItem(GOOGLE_CLIENT_ID_KEY, rawClientId);
+      if (rawMailerUrl) localStorage.setItem(GOOGLE_MAILER_URL_KEY, rawMailerUrl);
+      else localStorage.removeItem(GOOGLE_MAILER_URL_KEY);
+    } catch (e) { /* ignore */ }
+
     initGoogleIdentityServices();
+    renderMetaSnippet(rawClientId, rawMailerUrl);
     if (googleConfigMsg){
-      googleConfigMsg.textContent = window.google?.accounts?.id
-        ? "Live Google OAuth connected! Close this dialog or use the Google button."
-        : "Client ID saved. Live Google OAuth activates automatically when Google Identity Services loads.";
+      googleConfigMsg.textContent = rawMailerUrl
+        ? "Live Google OAuth & Gmail Notifier activated! Close this dialog and sign in with Google."
+        : "Live Google OAuth activated! Add a Google Apps Script URL whenever you want login emails sent to Gmail.";
       googleConfigMsg.classList.remove("is-error");
       googleConfigMsg.hidden = false;
     }
   });
 }
 
-if (clearGoogleClientIdBtn){
-  clearGoogleClientIdBtn.addEventListener("click", () => {
-    try { localStorage.removeItem(GOOGLE_CLIENT_ID_KEY); } catch (e) { /* ignore */ }
+if (clearGoogleConfigBtn){
+  clearGoogleConfigBtn.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);
+      localStorage.removeItem(GOOGLE_MAILER_URL_KEY);
+    } catch (e) { /* ignore */ }
     if (googleClientIdInput) googleClientIdInput.value = "";
+    if (googleMailerUrlInput) googleMailerUrlInput.value = "";
+    renderMetaSnippet("", "");
     initGoogleIdentityServices();
     if (googleConfigMsg){
-      googleConfigMsg.textContent = "Switched back to Quick Google Sign-In demo mode.";
+      googleConfigMsg.textContent = "Cleared saved local OAuth and Gmail notifier config.";
       googleConfigMsg.classList.remove("is-error");
       googleConfigMsg.hidden = false;
     }
   });
 }
 
-if (guestBtn){
-  guestBtn.addEventListener("click", () => logIn({ name: "Guest", email: "", authProvider: "guest" }));
-}
 if (logoutBtn){
   logoutBtn.addEventListener("click", logOut);
 }

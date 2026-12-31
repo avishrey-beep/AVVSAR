@@ -34,6 +34,7 @@ jobs:
         run: |
           test -f index.html    && echo "index.html OK"
           test -f documents.html && echo "documents.html OK"
+          test -f test.html     && echo "test.html OK"
           test -f 404.html      && echo "404.html OK"
           test -f styles.css    && echo "styles.css OK"
           test -f script.js     && echo "script.js OK"
@@ -48,7 +49,7 @@ jobs:
       - name: Prepare production static distribution
         run: |
           mkdir -p _site
-          cp index.html documents.html 404.html styles.css script.js documents.js manifest.json icon.svg favicon.ico robots.txt sitemap.xml .nojekyll _site/
+          cp index.html documents.html test.html 404.html styles.css script.js documents.js manifest.json icon.svg favicon.ico robots.txt sitemap.xml .nojekyll _site/
           ls -la _site/
 
       - name: Setup Pages

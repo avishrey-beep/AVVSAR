@@ -11,7 +11,7 @@
 [![GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-222222?style=for-the-badge&logo=github)](https://pages.github.com/)
 [![Status](https://img.shields.io/badge/Status-Active_Prototype-2ECC71?style=for-the-badge)]()
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Client--Side-blue?style=for-the-badge)]()
-[![Tests](https://img.shields.io/badge/Tests-10%20Passing-brightgreen?style=for-the-badge)](test.html)
+[![Tests](https://img.shields.io/badge/Tests-12%20Passing-brightgreen?style=for-the-badge)](test.html)
 [![Scholarships](https://img.shields.io/badge/Scholarships-158%20Schemes-orange?style=for-the-badge)](script.js)
 [![CONTRIBUTING](https://img.shields.io/badge/Contributing-Welcome-9B59B6?style=for-the-badge)](CONTRIBUTING.md)
 
@@ -111,7 +111,7 @@ Alongside the passbook sits **Saathi**, a bilingual (Hindi/English) conversation
 Avsar **v2.1.0** is deployed as a high-reliability, zero-latency static single-page application and document intelligence vault on **GitHub Pages**:
 
 - **Continuous Deployment Pipeline**: Triggered on every push to `main` using GitHub Actions (`.github/workflows/deploy.yml`).
-- **Asset Isolation & Build Staging**: The workflow stages production-verified frontend assets (`index.html`, `documents.html`, `404.html`, `styles.css`, `script.js`, `documents.js`, `manifest.json`, `icon.svg`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `.nojekyll`) into a sanitized `_site/` distribution bundle before artifact upload.
+- **Asset Isolation & Build Staging**: The workflow stages production-verified frontend assets (`index.html`, `documents.html`, `test.html`, `404.html`, `styles.css`, `script.js`, `documents.js`, `manifest.json`, `icon.svg`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `.nojekyll`) into a sanitized `_site/` distribution bundle before artifact upload.
 - **Backend & Database Protection**: The staging workflow guarantees that SQLite databases (`avsar.db`), spreadsheets, and development server files remain strictly internal and are never exposed over the public Pages CDN.
 - **Sub-Route Resilience**: Custom `404.html` handles invalid paths and deep links with graceful countdown redirects and branded recovery navigation.
 - **Crawler & Indexing Support**: Configured with production `robots.txt` and XML `sitemap.xml` referencing canonical URLs.
@@ -120,6 +120,20 @@ Avsar **v2.1.0** is deployed as a high-reliability, zero-latency static single-p
 ## 🤝 Contributing
 
 Contributions are welcome — especially verified scholarship additions or Saathi knowledge improvements. See [CONTRIBUTING.md](CONTRIBUTING.md) for data standards, schema format, and PR process.
+
+---
+## 🔐 Live Google OAuth & Gmail Sign-In Notification Setup
+
+Avsar requires genuine Google OAuth authentication (`accounts.google.com`) via Google Identity Services and supports sending a real sign-in confirmation email to the signed-in user's Gmail inbox via a free **Google Apps Script Web App** ([google-apps-script/Code.gs](google-apps-script/Code.gs)).
+
+1. **Create a Google OAuth 2.0 Web Client ID**:
+   - In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), configure the OAuth consent screen and create an **OAuth client ID** of type **Web application**.
+   - Add your live origin under **Authorized JavaScript origins** (e.g., `https://avishrey-beep.github.io` and `http://localhost:3000`).
+2. **Deploy the Gmail Notifier Web App ([google-apps-script/Code.gs](google-apps-script/Code.gs))**:
+   - Open [script.google.com](https://script.google.com), create a new project, and paste the contents of `google-apps-script/Code.gs`.
+   - Click **Deploy -> New deployment -> Web app**, set **Execute as** to `Me` (your Gmail account) and **Who has access** to `Anyone`, authorize Gmail permissions, and copy the `/exec` Web App URL.
+3. **Publish Configuration**:
+   - Paste your Client ID into `<meta name="google-signin-client_id" content="...">` and your Apps Script `/exec` URL into `<meta name="avsar-login-mailer-url" content="...">` inside `index.html`, then commit and push to `main` (or use the in-app **Configure Google OAuth & Gmail Alerts** modal for browser-local testing).
 
 ---
 ## 🏁 Quick Start & Local Development
@@ -149,6 +163,7 @@ Avsar includes an automated client-side test suite located at [test.html](test.h
 - **Boundary Condition Resilience**: Zero-score and zero-income edge case handling in `computeMatches()`.
 - **Saathi Intelligence**: Conversational fallback safety and keyword resolution for bonafide certificates, biometric authentication, and gap affidavits.
 - **Documentation Prerequisites**: Mandatory verification checklists and non-empty prerequisite lists across all listed schemes.
+- **Google OAuth & Gmail Mailer Safety**: Validates Google Cloud Web Client IDs, Google Identity JWT issuers and `email_verified` claims, Apps Script `/exec` URLs, and strict OAuth-only session enforcement.
 
 To execute the test suite:
 ```bash

@@ -95,7 +95,7 @@
         );
       }
 
-      // Test 12: Google JWT payload decoding and issuer verification
+      // Test 12: Google JWT payload decoding, issuer, and email_verified verification
       if (typeof decodeGoogleJwtPayload === "function") {
         const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT" }));
         const validPayload = btoa(JSON.stringify({
@@ -111,12 +111,43 @@
         const decoded = decodeGoogleJwtPayload(`${header}.${validPayload}.sig`, "test-client.apps.googleusercontent.com");
         let rejectedBadIssuer = false;
         try {
-          const badPayload = btoa(JSON.stringify({ iss: "https://evil.example.com", exp: Math.floor(Date.now() / 1000) + 3600, email: "a@b.com" }));
+          const badPayload = btoa(JSON.stringify({ iss: "https://evil.example.com", exp: Math.floor(Date.now() / 1000) + 3600, email: "a@b.com", email_verified: true }));
           decodeGoogleJwtPayload(`${header}.${badPayload}.sig`, "");
         } catch (e) {
           rejectedBadIssuer = true;
         }
-        assert("decodeGoogleJwtPayload parses valid Google JWT and rejects untrusted issuers", decoded.email === "student@gmail.com" && decoded.name === "Ananya Sharma" && rejectedBadIssuer);
+        let rejectedUnverifiedEmail = false;
+        try {
+          const unverifiedPayload = btoa(JSON.stringify({ iss: "https://accounts.google.com", aud: "test-client.apps.googleusercontent.com", exp: Math.floor(Date.now() / 1000) + 3600, email: "student@gmail.com", email_verified: false }));
+          decodeGoogleJwtPayload(`${header}.${unverifiedPayload}.sig`, "test-client.apps.googleusercontent.com");
+        } catch (e) {
+          rejectedUnverifiedEmail = true;
+        }
+        assert("decodeGoogleJwtPayload parses verified Google JWT and rejects untrusted or unverified tokens", decoded.email === "student@gmail.com" && decoded.name === "Ananya Sharma" && rejectedBadIssuer && rejectedUnverifiedEmail);
+      }
+
+      // Test 13: Google Apps Script mailer URL validation
+      if (typeof isValidAppsScriptUrl === "function") {
+        assert(
+          "isValidAppsScriptUrl validates deployed Apps Script Web App /exec URLs",
+          isValidAppsScriptUrl("https://script.google.com/macros/s/AKfycbxTestDeployment123/exec") &&
+          !isValidAppsScriptUrl("http://script.google.com/macros/s/AKfycbxTestDeployment123/exec") &&
+          !isValidAppsScriptUrl("https://example.com/macros/s/abc/exec") &&
+          !isValidAppsScriptUrl("")
+        );
+      }
+
+      // Test 14: Strict Google OAuth session enforcement
+      if (typeof isValidGoogleSession === "function") {
+        assert(
+          "isValidGoogleSession allows verified Google OAuth sessions and rejects legacy guest/passbook sessions",
+          isValidGoogleSession({ name: "Ananya Sharma", email: "student@gmail.com", authProvider: "google", authMode: "oauth", emailVerified: true }) &&
+          !isValidGoogleSession({ name: "Guest Student", email: "guest@avsar.in", authProvider: "guest", authMode: "guest" }) &&
+          !isValidGoogleSession({ name: "Demo", email: "demo@gmail.com", authProvider: "google", authMode: "demo" }) &&
+          !isValidGoogleSession({ name: "Legacy", email: "old@gmail.com", authProvider: "passbook", authMode: "passbook" }) &&
+          !isValidGoogleSession({ name: "Unverified", email: "no@gmail.com", authProvider: "google", authMode: "oauth", emailVerified: false }) &&
+          !isValidGoogleSession(null)
+        );
       }
 
       // Render summary

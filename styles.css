@@ -339,8 +339,11 @@ button{ font-family: inherit; }
 .nav-auth-pill[hidden],
 .google-gis-slot[hidden],
 .btn-google[hidden],
-.google-saved-accounts-wrap[hidden],
-.google-config-msg[hidden]{
+.google-auth-status[hidden],
+.google-setup-notice[hidden],
+.google-config-msg[hidden],
+.google-snippet-wrap[hidden],
+.auth-email-banner[hidden]{
   display: none !important;
 }
 .nav-user{
@@ -547,6 +550,38 @@ body.pre-login{ overflow: hidden; }
   justify-content: center;
   flex: 0 0 auto;
 }
+.google-auth-status{
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-3);
+  text-align: center;
+  margin: 2px 0 0;
+}
+.google-setup-notice{
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--paper-dim);
+  border: 1px solid var(--line-paper);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--paper-text);
+}
+.google-setup-notice strong{
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--rose);
+  margin-bottom: 4px;
+}
+.google-setup-notice p{ margin: 0; color: var(--paper-muted); }
+.google-setup-notice code{
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-text);
+}
 
 .google-modal-overlay{
   position: fixed;
@@ -626,99 +661,14 @@ body.pre-login{ overflow: hidden; }
   color: var(--paper-muted);
   margin: 0 0 8px;
 }
-.google-saved-accounts-wrap{ margin-bottom: 18px; }
-.google-saved-accounts{
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.google-account-chip{
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--line-paper);
-  background: #ffffff;
-  color: #1f2937;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.google-account-chip:hover{
-  border-color: var(--marigold-deep);
-  background: #f0fdf9;
-}
-.google-account-chip-avatar{
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--off-white);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-}
-.google-account-chip-info{
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.google-account-chip-info strong{
-  font-size: 0.9rem;
-  color: #111827;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.google-account-chip-info span{
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: #6b7280;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.google-demo-form{
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.btn-google-submit{
-  background: #1a73e8;
-  border-color: #1a73e8;
-  color: #ffffff;
-  margin-top: 2px;
-}
-.btn-google-submit:hover{
-  background: #1557b0;
-  border-color: #1557b0;
-}
-.google-oauth-setup{
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-paper);
-}
-.google-oauth-setup summary{
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--ink-3);
-  cursor: pointer;
-  user-select: none;
-}
 .google-oauth-body{
-  margin-top: 12px;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .google-oauth-help{
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--paper-muted);
   margin: 0;
@@ -756,6 +706,34 @@ body.pre-login{ overflow: hidden; }
   margin: 0;
 }
 .google-config-msg.is-error{ color: var(--rose); }
+.google-snippet-wrap{
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-paper);
+}
+.google-meta-snippet{
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--off-white);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.auth-email-banner{
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line-dark);
+  padding: 10px 32px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--marigold);
+}
+.auth-email-banner.is-warn{ color: #E6A23C; }
 
 /* ============ BUTTONS ============ */
 .btn{

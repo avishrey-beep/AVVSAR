@@ -12,6 +12,7 @@
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google-signin-client_id" content="">
+<meta name="avsar-login-mailer-url" content="">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
@@ -34,7 +35,7 @@
 <link rel="dns-prefetch" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="application/ld+json">
 {
@@ -74,15 +75,15 @@
           <text x="60" y="70" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="currentColor" letter-spacing="2">VERIFIED</text>
         </svg>
       </span>
-      <p class="section-eyebrow">Page 00 — Open your passbook</p>
-      <h1>Log in to see your matches</h1>
-      <p class="login-sub">Sign in with Google or email to personalise your passbook — nothing here is sent anywhere without your choice, it all stays in this browser.</p>
+      <p class="section-eyebrow">Page 00 — Verify with Google</p>
+      <h1>Sign in with your Google Account</h1>
+      <p class="login-sub">Log in with your real Google email to open your Opportunity Passbook and receive a sign-in confirmation message in your Gmail inbox.</p>
     </div>
 
     <div class="google-signin-box">
       <div class="google-signin-meta">
-        <span class="google-status-badge" id="googleStatusBadge">Quick Google Sign-In</span>
-        <button type="button" class="google-config-link" id="googleConfigTrigger">Configure OAuth</button>
+        <span class="google-status-badge" id="googleStatusBadge">Checking Google OAuth…</span>
+        <button type="button" class="google-config-link" id="googleConfigTrigger">Configure OAuth &amp; Gmail</button>
       </div>
       <div id="googleGisButton" class="google-gis-slot" hidden></div>
       <button type="button" class="btn-google" id="googleLoginBtn">
@@ -94,39 +95,24 @@
             <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
           </svg>
         </span>
-        <span>Continue with Google</span>
+        <span>Sign in with Google</span>
       </button>
+      <p class="google-auth-status" id="googleAuthStatus" role="status" hidden></p>
+      <p class="login-error" id="loginError" role="alert" hidden></p>
+      <div class="google-setup-notice" id="googleSetupNotice" hidden>
+        <strong>Google OAuth Client ID required</strong>
+        <p>To sign visitors in with their real Google accounts and send Gmail notifications, click <strong>Configure OAuth &amp; Gmail</strong> above or add your Google Web Client ID &amp; Apps Script URL to <code>index.html</code>.</p>
+      </div>
     </div>
 
-    <div class="login-divider"><span>or use passbook email</span></div>
-
-    <form class="login-form" id="loginForm" novalidate>
-      <div class="field">
-        <label for="loginName">Full name</label>
-        <input type="text" id="loginName" placeholder="e.g. Ananya Sharma" autocomplete="name" required>
-      </div>
-      <div class="field">
-        <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
-      </div>
-      <div class="field">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" placeholder="At least 6 characters" autocomplete="current-password" minlength="6" required>
-      </div>
-      <p class="login-error" id="loginError" role="alert" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block">Open my passbook →</button>
-    </form>
-
-    <div class="login-divider"><span>or</span></div>
-    <button type="button" class="btn btn-ghost btn-block" id="guestBtn">Continue as guest</button>
-    <p class="login-note">Supports Google Sign-In, instant email passbook login, or guest mode — all session state remains local to your browser.</p>
+    <p class="login-note">Requires a verified Google account via Google Identity Services (<code>accounts.google.com</code>). Your login alert is emailed directly to your Gmail when the Apps Script notifier is active.</p>
   </div>
 </div>
 
-<!-- ===== GOOGLE AUTH MODAL ===== -->
-<div class="google-modal-overlay" id="googleAuthModal" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle" aria-hidden="true">
+<!-- ===== GOOGLE OAUTH & GMAIL NOTIFIER SETUP MODAL ===== -->
+<div class="google-modal-overlay" id="googleConfigModal" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle" aria-hidden="true">
   <div class="google-modal-card">
-    <button type="button" class="google-modal-close" id="googleModalClose" aria-label="Close Google Sign-In dialog">✕</button>
+    <button type="button" class="google-modal-close" id="googleModalClose" aria-label="Close Google OAuth configuration dialog">✕</button>
     <div class="google-modal-head">
       <span class="google-modal-logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26">
@@ -136,49 +122,38 @@
           <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
         </svg>
       </span>
-      <p class="google-modal-eyebrow">Sign in with Google</p>
-      <h2 id="googleModalTitle">Choose a Google account</h2>
-      <p class="google-modal-sub">Continue to <strong>Avsar Opportunity Passbook</strong></p>
+      <p class="google-modal-eyebrow">Live Authentication Setup</p>
+      <h2 id="googleModalTitle">Google OAuth &amp; Gmail Notifier</h2>
+      <p class="google-modal-sub">Connect real Google Sign-In and Gmail login confirmation emails for <strong>Avsar</strong>.</p>
     </div>
 
-    <div class="google-saved-accounts-wrap" id="googleSavedAccountsWrap" hidden>
-      <p class="google-section-label">Saved Google accounts</p>
-      <div class="google-saved-accounts" id="googleSavedAccounts"></div>
+    <div class="google-oauth-body">
+      <p class="google-oauth-help">1. In Google Cloud Console → <strong>Credentials</strong>, create a Web Application OAuth Client ID and add <code id="googleOriginHint">https://avishrey-beep.github.io</code> under <em>Authorized JavaScript origins</em>.</p>
+      <p class="google-oauth-help">2. Deploy <code>google-apps-script/Code.gs</code> as a Web App (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) and paste its <code>/exec</code> URL below so login messages go to the user's Gmail.</p>
+      <div class="field">
+        <label for="googleClientIdInput">Google OAuth 2.0 Web Client ID</label>
+        <input type="text" id="googleClientIdInput" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="googleMailerUrlInput">Google Apps Script Web App URL (Gmail Notifier)</label>
+        <input type="url" id="googleMailerUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      </div>
+      <div class="google-oauth-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="saveGoogleConfigBtn">Save &amp; Activate</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="clearGoogleConfigBtn">Clear Local Config</button>
+      </div>
+      <p class="google-config-msg" id="googleConfigMsg" hidden></p>
+      <div class="google-snippet-wrap" id="googleMetaSnippetWrap" hidden>
+        <p class="google-section-label">To enable for all visitors, paste into index.html &lt;head&gt;:</p>
+        <pre class="google-meta-snippet" id="googleMetaSnippet"></pre>
+      </div>
     </div>
-
-    <form class="google-demo-form" id="googleDemoForm" novalidate>
-      <p class="google-section-label">Use another Google account</p>
-      <div class="field">
-        <label for="googleNameInput">Google full name</label>
-        <input type="text" id="googleNameInput" placeholder="e.g. Aarav Verma" autocomplete="name" required>
-      </div>
-      <div class="field">
-        <label for="googleEmailInput">Google email address</label>
-        <input type="email" id="googleEmailInput" placeholder="you@gmail.com" autocomplete="email" required>
-      </div>
-      <p class="login-error" id="googleModalError" role="alert" hidden></p>
-      <button type="submit" class="btn-google btn-google-submit">Sign in with Google →</button>
-    </form>
-
-    <details class="google-oauth-setup" id="googleOAuthSetup">
-      <summary>Connect live Google OAuth 2.0 (Client ID)</summary>
-      <div class="google-oauth-body">
-        <p class="google-oauth-help">To verify real Google accounts via Google Identity Services, create a Web OAuth Client ID in Google Cloud Console and add <code id="googleOriginHint">http://localhost:3000</code> under Authorized JavaScript origins.</p>
-        <div class="field">
-          <label for="googleClientIdInput">Google OAuth Client ID</label>
-          <input type="text" id="googleClientIdInput" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off">
-        </div>
-        <div class="google-oauth-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="saveGoogleClientIdBtn">Connect OAuth</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="clearGoogleClientIdBtn">Use Demo Mode</button>
-        </div>
-        <p class="google-config-msg" id="googleConfigMsg" hidden></p>
-      </div>
-    </details>
   </div>
 </div>
 
 <div class="app-shell" id="appShell">
+
+<div class="auth-email-banner" id="authEmailBanner" role="status" hidden></div>
 
 <!-- ===== NAV ===== -->
 <header class="site-nav">
@@ -536,6 +511,6 @@
     <p style="max-width:480px;font-size:1.1rem;line-height:1.6;">Avsar requires JavaScript to run the scholarship eligibility engine and Saathi assistant. Please enable JavaScript in your browser settings and reload this page.</p>
   </div>
 </noscript>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
