@@ -11,6 +11,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="google-signin-client_id" content="">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
@@ -33,7 +34,8 @@
 <link rel="dns-prefetch" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -74,8 +76,29 @@
       </span>
       <p class="section-eyebrow">Page 00 — Open your passbook</p>
       <h1>Log in to see your matches</h1>
-      <p class="login-sub">Your name and email personalise the passbook — nothing here is sent anywhere, it all stays in this browser.</p>
+      <p class="login-sub">Sign in with Google or email to personalise your passbook — nothing here is sent anywhere without your choice, it all stays in this browser.</p>
     </div>
+
+    <div class="google-signin-box">
+      <div class="google-signin-meta">
+        <span class="google-status-badge" id="googleStatusBadge">Quick Google Sign-In</span>
+        <button type="button" class="google-config-link" id="googleConfigTrigger">Configure OAuth</button>
+      </div>
+      <div id="googleGisButton" class="google-gis-slot" hidden></div>
+      <button type="button" class="btn-google" id="googleLoginBtn">
+        <span class="google-g-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.74-2.49 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.02 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a12 12 0 0 0 0 10.34l4.01-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
+          </svg>
+        </span>
+        <span>Continue with Google</span>
+      </button>
+    </div>
+
+    <div class="login-divider"><span>or use passbook email</span></div>
 
     <form class="login-form" id="loginForm" novalidate>
       <div class="field">
@@ -96,7 +119,62 @@
 
     <div class="login-divider"><span>or</span></div>
     <button type="button" class="btn btn-ghost btn-block" id="guestBtn">Continue as guest</button>
-    <p class="login-note">Prototype login — any name, email, and 6+ character password will work. No account is actually created.</p>
+    <p class="login-note">Supports Google Sign-In, instant email passbook login, or guest mode — all session state remains local to your browser.</p>
+  </div>
+</div>
+
+<!-- ===== GOOGLE AUTH MODAL ===== -->
+<div class="google-modal-overlay" id="googleAuthModal" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle" aria-hidden="true">
+  <div class="google-modal-card">
+    <button type="button" class="google-modal-close" id="googleModalClose" aria-label="Close Google Sign-In dialog">✕</button>
+    <div class="google-modal-head">
+      <span class="google-modal-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.74-2.49 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.02 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a12 12 0 0 0 0 10.34l4.01-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
+        </svg>
+      </span>
+      <p class="google-modal-eyebrow">Sign in with Google</p>
+      <h2 id="googleModalTitle">Choose a Google account</h2>
+      <p class="google-modal-sub">Continue to <strong>Avsar Opportunity Passbook</strong></p>
+    </div>
+
+    <div class="google-saved-accounts-wrap" id="googleSavedAccountsWrap" hidden>
+      <p class="google-section-label">Saved Google accounts</p>
+      <div class="google-saved-accounts" id="googleSavedAccounts"></div>
+    </div>
+
+    <form class="google-demo-form" id="googleDemoForm" novalidate>
+      <p class="google-section-label">Use another Google account</p>
+      <div class="field">
+        <label for="googleNameInput">Google full name</label>
+        <input type="text" id="googleNameInput" placeholder="e.g. Aarav Verma" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="googleEmailInput">Google email address</label>
+        <input type="email" id="googleEmailInput" placeholder="you@gmail.com" autocomplete="email" required>
+      </div>
+      <p class="login-error" id="googleModalError" role="alert" hidden></p>
+      <button type="submit" class="btn-google btn-google-submit">Sign in with Google →</button>
+    </form>
+
+    <details class="google-oauth-setup" id="googleOAuthSetup">
+      <summary>Connect live Google OAuth 2.0 (Client ID)</summary>
+      <div class="google-oauth-body">
+        <p class="google-oauth-help">To verify real Google accounts via Google Identity Services, create a Web OAuth Client ID in Google Cloud Console and add <code id="googleOriginHint">http://localhost:3000</code> under Authorized JavaScript origins.</p>
+        <div class="field">
+          <label for="googleClientIdInput">Google OAuth Client ID</label>
+          <input type="text" id="googleClientIdInput" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off">
+        </div>
+        <div class="google-oauth-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="saveGoogleClientIdBtn">Connect OAuth</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearGoogleClientIdBtn">Use Demo Mode</button>
+        </div>
+        <p class="google-config-msg" id="googleConfigMsg" hidden></p>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -122,7 +200,10 @@
       <a href="#saathi">Ask Saathi</a>
     </nav>
     <div class="nav-account">
+      <img class="nav-avatar" id="navAvatar" alt="" width="28" height="28" hidden>
+      <span class="nav-avatar-badge" id="navAvatarBadge" hidden>G</span>
       <span class="nav-user" id="navUser"></span>
+      <span class="nav-auth-pill" id="navAuthPill" hidden>Google</span>
       <button class="nav-logout" id="logoutBtn">Log out</button>
     </div>
     <button class="nav-cta" data-scroll="checker">Start matching</button>
@@ -455,6 +536,6 @@
     <p style="max-width:480px;font-size:1.1rem;line-height:1.6;">Avsar requires JavaScript to run the scholarship eligibility engine and Saathi assistant. Please enable JavaScript in your browser settings and reload this page.</p>
   </div>
 </noscript>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>

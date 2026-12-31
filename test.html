@@ -85,6 +85,40 @@
       const validDocs = SCHOLARSHIPS.every(s => Array.isArray(s.documents) && s.documents.length > 0 && s.documents.every(d => typeof d === "string" && d.trim().length > 0));
       assert("All scholarships specify a structured list of required documents", validDocs);
 
+      // Test 11: Google OAuth Client ID validation
+      if (typeof isValidGoogleClientId === "function") {
+        assert(
+          "isValidGoogleClientId validates Google Cloud Web Client IDs accurately",
+          isValidGoogleClientId("1234567890-abc123.apps.googleusercontent.com") &&
+          !isValidGoogleClientId("not-a-client-id") &&
+          !isValidGoogleClientId("")
+        );
+      }
+
+      // Test 12: Google JWT payload decoding and issuer verification
+      if (typeof decodeGoogleJwtPayload === "function") {
+        const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+        const validPayload = btoa(JSON.stringify({
+          iss: "https://accounts.google.com",
+          aud: "test-client.apps.googleusercontent.com",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+          sub: "10987654321",
+          email: "student@gmail.com",
+          email_verified: true,
+          name: "Ananya Sharma",
+          picture: "https://example.com/avatar.png"
+        }));
+        const decoded = decodeGoogleJwtPayload(`${header}.${validPayload}.sig`, "test-client.apps.googleusercontent.com");
+        let rejectedBadIssuer = false;
+        try {
+          const badPayload = btoa(JSON.stringify({ iss: "https://evil.example.com", exp: Math.floor(Date.now() / 1000) + 3600, email: "a@b.com" }));
+          decodeGoogleJwtPayload(`${header}.${badPayload}.sig`, "");
+        } catch (e) {
+          rejectedBadIssuer = true;
+        }
+        assert("decodeGoogleJwtPayload parses valid Google JWT and rejects untrusted issuers", decoded.email === "student@gmail.com" && decoded.name === "Ananya Sharma" && rejectedBadIssuer);
+      }
+
       // Render summary
       let passCount = 0;
       results.forEach(t => {

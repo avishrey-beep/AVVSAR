@@ -1,18 +1,182 @@
 /* =========================================================
-   LOGIN GATE (prototype — stored locally in this browser only)
+   LOGIN GATE & GOOGLE SIGN-IN (client-side + Google GIS)
    ========================================================= */
 const LOGIN_KEY = "avsar_user";
+const GOOGLE_CLIENT_ID_KEY = "avsar_google_client_id";
+const GOOGLE_ACCOUNTS_KEY = "avsar_google_accounts";
+
 const loginScreen = document.getElementById("loginScreen");
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 const guestBtn = document.getElementById("guestBtn");
 const navUser = document.getElementById("navUser");
+const navAvatar = document.getElementById("navAvatar");
+const navAvatarBadge = document.getElementById("navAvatarBadge");
+const navAuthPill = document.getElementById("navAuthPill");
 const logoutBtn = document.getElementById("logoutBtn");
 
+const googleGisButton = document.getElementById("googleGisButton");
+const googleLoginBtn = document.getElementById("googleLoginBtn");
+const googleStatusBadge = document.getElementById("googleStatusBadge");
+const googleConfigTrigger = document.getElementById("googleConfigTrigger");
+const googleAuthModal = document.getElementById("googleAuthModal");
+const googleModalClose = document.getElementById("googleModalClose");
+const googleSavedAccountsWrap = document.getElementById("googleSavedAccountsWrap");
+const googleSavedAccounts = document.getElementById("googleSavedAccounts");
+const googleDemoForm = document.getElementById("googleDemoForm");
+const googleNameInput = document.getElementById("googleNameInput");
+const googleEmailInput = document.getElementById("googleEmailInput");
+const googleModalError = document.getElementById("googleModalError");
+const googleOAuthSetup = document.getElementById("googleOAuthSetup");
+const googleOriginHint = document.getElementById("googleOriginHint");
+const googleClientIdInput = document.getElementById("googleClientIdInput");
+const saveGoogleClientIdBtn = document.getElementById("saveGoogleClientIdBtn");
+const clearGoogleClientIdBtn = document.getElementById("clearGoogleClientIdBtn");
+const googleConfigMsg = document.getElementById("googleConfigMsg");
+
+function isValidGoogleClientId(id){
+  return typeof id === "string" && /^[a-zA-Z0-9._-]+\.apps\.googleusercontent\.com$/i.test(id.trim());
+}
+
+function getGoogleClientId(){
+  if (typeof window !== "undefined" && isValidGoogleClientId(window.AVSAR_GOOGLE_CLIENT_ID)){
+    return window.AVSAR_GOOGLE_CLIENT_ID.trim();
+  }
+  if (typeof document !== "undefined"){
+    const meta = document.querySelector('meta[name="google-signin-client_id"]');
+    if (meta && isValidGoogleClientId(meta.content)){
+      return meta.content.trim();
+    }
+  }
+  try {
+    const stored = localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || "";
+    if (isValidGoogleClientId(stored)) return stored.trim();
+  } catch (e) { /* storage unavailable */ }
+  return "";
+}
+
+function decodeGoogleJwtPayload(token, expectedClientId){
+  if (typeof token !== "string") throw new Error("Missing Google credential token.");
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Invalid Google ID token format.");
+  const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  let jsonStr;
+  if (typeof TextDecoder !== "undefined"){
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    jsonStr = new TextDecoder("utf-8").decode(bytes);
+  } else {
+    jsonStr = decodeURIComponent(escape(binary));
+  }
+  const payload = JSON.parse(jsonStr);
+  const validIss = payload.iss === "accounts.google.com" || payload.iss === "https://accounts.google.com";
+  if (!validIss) throw new Error("Untrusted Google token issuer.");
+  if (payload.exp && Number(payload.exp) <= Math.floor(Date.now() / 1000)){
+    throw new Error("Google sign-in token expired.");
+  }
+  if (expectedClientId && payload.aud && payload.aud !== expectedClientId){
+    throw new Error("Google token audience mismatch.");
+  }
+  if (!payload.email) throw new Error("Google account email missing.");
+  return {
+    name: payload.name || payload.given_name || payload.email.split("@")[0],
+    email: payload.email,
+    picture: payload.picture || "",
+    sub: payload.sub || "",
+    emailVerified: !!payload.email_verified
+  };
+}
+
+function getSavedGoogleAccounts(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(GOOGLE_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter(a => a && a.email) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveGoogleAccount(acct){
+  if (!acct || !acct.email) return;
+  const emailLower = acct.email.toLowerCase();
+  const next = [
+    { name: acct.name || acct.email.split("@")[0], email: acct.email, picture: acct.picture || "", googleSub: acct.googleSub || "" },
+    ...getSavedGoogleAccounts().filter(a => a.email.toLowerCase() !== emailLower)
+  ].slice(0, 5);
+  try { localStorage.setItem(GOOGLE_ACCOUNTS_KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
+}
+
+function renderSavedGoogleAccounts(){
+  if (!googleSavedAccounts || !googleSavedAccountsWrap) return;
+  const accounts = getSavedGoogleAccounts();
+  if (!accounts.length){
+    googleSavedAccountsWrap.hidden = true;
+    googleSavedAccounts.innerHTML = "";
+    return;
+  }
+  googleSavedAccountsWrap.hidden = false;
+  googleSavedAccounts.innerHTML = accounts.map((acct, idx) => {
+    const initial = (acct.name || acct.email || "G").trim().charAt(0).toUpperCase();
+    return `
+      <button type="button" class="google-account-chip" data-google-acct-idx="${idx}">
+        <span class="google-account-chip-avatar">${escapeHtml(initial)}</span>
+        <span class="google-account-chip-info">
+          <strong>${escapeHtml(acct.name || acct.email)}</strong>
+          <span>${escapeHtml(acct.email)}</span>
+        </span>
+      </button>`;
+  }).join("");
+
+  googleSavedAccounts.querySelectorAll("[data-google-acct-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const acct = accounts[Number(btn.dataset.googleAcctIdx)];
+      if (!acct) return;
+      saveGoogleAccount(acct);
+      closeGoogleModal();
+      logIn({
+        name: acct.name,
+        email: acct.email,
+        picture: acct.picture || "",
+        authProvider: "google",
+        authMode: acct.googleSub ? "oauth" : "demo",
+        googleSub: acct.googleSub || ""
+      });
+    });
+  });
+}
+
 function showApp(user){
-  document.body.classList.add("logged-in");
-  document.body.classList.remove("pre-login");
-  navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : "Hi, guest";
+  if (typeof document !== "undefined" && document.body){
+    document.body.classList.add("logged-in");
+    document.body.classList.remove("pre-login");
+  }
+  if (navUser){
+    navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : "Hi, guest";
+  }
+  const isGoogle = user && user.authProvider === "google";
+  if (navAuthPill) navAuthPill.hidden = !isGoogle;
+  if (navAvatar && navAvatarBadge){
+    if (isGoogle && user.picture){
+      navAvatar.src = user.picture;
+      navAvatar.alt = user.name || "Google profile";
+      navAvatar.hidden = false;
+      navAvatarBadge.hidden = true;
+      navAvatar.onerror = () => {
+        navAvatar.hidden = true;
+        navAvatarBadge.textContent = (user.name || "G").trim().charAt(0).toUpperCase();
+        navAvatarBadge.hidden = false;
+      };
+    } else if (isGoogle){
+      navAvatar.hidden = true;
+      navAvatarBadge.textContent = (user.name || "G").trim().charAt(0).toUpperCase();
+      navAvatarBadge.hidden = false;
+    } else {
+      navAvatar.hidden = true;
+      navAvatarBadge.hidden = true;
+    }
+  }
 }
 
 function logIn(user){
@@ -22,11 +186,173 @@ function logIn(user){
 
 function logOut(){
   try { localStorage.removeItem(LOGIN_KEY); } catch (e) { /* ignore */ }
-  document.body.classList.remove("logged-in");
-  document.body.classList.add("pre-login");
-  loginForm.reset();
-  loginError.hidden = true;
-  document.getElementById("loginName").focus();
+  try {
+    if (typeof window !== "undefined" && window.google?.accounts?.id){
+      window.google.accounts.id.disableAutoSelect();
+    }
+  } catch (e) { /* ignore */ }
+  if (typeof document !== "undefined" && document.body){
+    document.body.classList.remove("logged-in");
+    document.body.classList.add("pre-login");
+  }
+  if (loginForm) loginForm.reset();
+  if (googleDemoForm) googleDemoForm.reset();
+  if (loginError) loginError.hidden = true;
+  if (googleModalError) googleModalError.hidden = true;
+  if (navAvatar) navAvatar.hidden = true;
+  if (navAvatarBadge) navAvatarBadge.hidden = true;
+  if (navAuthPill) navAuthPill.hidden = true;
+  document.getElementById("loginName")?.focus();
+}
+
+function openGoogleModal(expandSetup){
+  if (!googleAuthModal) return;
+  renderSavedGoogleAccounts();
+  if (googleOriginHint && typeof window !== "undefined"){
+    const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "http://localhost:3000";
+    googleOriginHint.textContent = origin;
+  }
+  if (googleClientIdInput){
+    googleClientIdInput.value = getGoogleClientId();
+  }
+  if (googleConfigMsg) googleConfigMsg.hidden = true;
+  if (googleModalError) googleModalError.hidden = true;
+  if (googleOAuthSetup) googleOAuthSetup.open = !!expandSetup;
+  googleAuthModal.classList.add("open");
+  googleAuthModal.setAttribute("aria-hidden", "false");
+  if (expandSetup && googleClientIdInput){
+    googleClientIdInput.focus();
+  } else if (googleNameInput){
+    googleNameInput.focus();
+  }
+}
+
+function closeGoogleModal(){
+  if (!googleAuthModal) return;
+  googleAuthModal.classList.remove("open");
+  googleAuthModal.setAttribute("aria-hidden", "true");
+}
+
+function handleGoogleCredentialResponse(response){
+  try {
+    const profile = decodeGoogleJwtPayload(response?.credential, getGoogleClientId());
+    saveGoogleAccount({
+      name: profile.name,
+      email: profile.email,
+      picture: profile.picture,
+      googleSub: profile.sub
+    });
+    closeGoogleModal();
+    logIn({
+      name: profile.name,
+      email: profile.email,
+      picture: profile.picture,
+      authProvider: "google",
+      authMode: "oauth",
+      googleSub: profile.sub
+    });
+  } catch (err) {
+    if (loginError){
+      loginError.textContent = err.message || "Google sign-in could not be verified.";
+      loginError.hidden = false;
+    }
+  }
+}
+
+function triggerGoogleOAuthTokenFlow(clientId){
+  if (!window.google?.accounts?.oauth2) return false;
+  try {
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "openid email profile",
+      callback: async (tokenResponse) => {
+        if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token){
+          if (loginError){
+            loginError.textContent = "Google sign-in was cancelled or denied.";
+            loginError.hidden = false;
+          }
+          return;
+        }
+        try {
+          const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+            headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+          });
+          if (!res.ok) throw new Error("Could not load Google profile.");
+          const profile = await res.json();
+          const user = {
+            name: profile.name || profile.given_name || profile.email.split("@")[0],
+            email: profile.email,
+            picture: profile.picture || "",
+            authProvider: "google",
+            authMode: "oauth",
+            googleSub: profile.sub || ""
+          };
+          saveGoogleAccount(user);
+          closeGoogleModal();
+          logIn(user);
+        } catch (e) {
+          if (loginError){
+            loginError.textContent = "Failed to fetch Google account profile.";
+            loginError.hidden = false;
+          }
+        }
+      }
+    });
+    client.requestAccessToken();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function initGoogleIdentityServices(){
+  const clientId = getGoogleClientId();
+  const gisLoaded = typeof window !== "undefined" && !!window.google?.accounts?.id;
+
+  if (googleStatusBadge){
+    if (clientId && gisLoaded){
+      googleStatusBadge.textContent = "Live Google OAuth ready";
+      googleStatusBadge.classList.add("is-live");
+    } else if (clientId){
+      googleStatusBadge.textContent = "Google OAuth configured";
+      googleStatusBadge.classList.add("is-live");
+    } else {
+      googleStatusBadge.textContent = "Quick Google Sign-In";
+      googleStatusBadge.classList.remove("is-live");
+    }
+  }
+
+  if (clientId && gisLoaded && googleGisButton){
+    try {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      googleGisButton.innerHTML = "";
+      window.google.accounts.id.renderButton(googleGisButton, {
+        theme: "outline",
+        size: "large",
+        type: "standard",
+        text: "continue_with",
+        shape: "rectangular",
+        width: 344
+      });
+      googleGisButton.hidden = false;
+      if (googleLoginBtn) googleLoginBtn.hidden = true;
+      return;
+    } catch (e) {
+      // Fall back to custom Google Sign-In button if GIS render fails
+    }
+  }
+
+  if (googleGisButton) googleGisButton.hidden = true;
+  if (googleLoginBtn) googleLoginBtn.hidden = false;
+}
+
+if (typeof window !== "undefined"){
+  window.onGoogleLibraryLoad = () => initGoogleIdentityServices();
 }
 
 /* restore existing session on load */
@@ -35,30 +361,125 @@ function logOut(){
     const saved = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null");
     if (saved) showApp(saved);
   } catch (e) { /* corrupted or unavailable storage, show login screen */ }
+  initGoogleIdentityServices();
 })();
 
-loginForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("loginName").value.trim();
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+if (loginForm){
+  loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("loginName").value.trim();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  if (!name || !emailOk || password.length < 6){
-    loginError.textContent = !name
-      ? "Enter your name to continue."
-      : !emailOk
-        ? "Enter a valid email address."
-        : "Password needs to be at least 6 characters.";
-    loginError.hidden = false;
-    return;
-  }
-  loginError.hidden = true;
-  logIn({ name, email });
-});
+    if (!name || !emailOk || password.length < 6){
+      loginError.textContent = !name
+        ? "Enter your name to continue."
+        : !emailOk
+          ? "Enter a valid email address."
+          : "Password needs to be at least 6 characters.";
+      loginError.hidden = false;
+      return;
+    }
+    loginError.hidden = true;
+    logIn({ name, email, authProvider: "passbook" });
+  });
+}
 
-guestBtn.addEventListener("click", () => logIn({ name: "Guest", email: "" }));
-logoutBtn.addEventListener("click", logOut);
+if (googleLoginBtn){
+  googleLoginBtn.addEventListener("click", () => {
+    const clientId = getGoogleClientId();
+    if (clientId && triggerGoogleOAuthTokenFlow(clientId)){
+      return;
+    }
+    openGoogleModal(false);
+  });
+}
+
+if (googleConfigTrigger){
+  googleConfigTrigger.addEventListener("click", () => openGoogleModal(true));
+}
+
+if (googleModalClose){
+  googleModalClose.addEventListener("click", closeGoogleModal);
+}
+
+if (googleAuthModal){
+  googleAuthModal.addEventListener("click", (e) => {
+    if (e.target === googleAuthModal) closeGoogleModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && googleAuthModal.classList.contains("open")){
+      closeGoogleModal();
+    }
+  });
+}
+
+if (googleDemoForm){
+  googleDemoForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = (googleNameInput?.value || "").trim();
+    const email = (googleEmailInput?.value || "").trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!name || !emailOk){
+      if (googleModalError){
+        googleModalError.textContent = !name
+          ? "Enter your Google account full name."
+          : "Enter a valid Google email address.";
+        googleModalError.hidden = false;
+      }
+      return;
+    }
+    if (googleModalError) googleModalError.hidden = true;
+    const user = { name, email, picture: "", authProvider: "google", authMode: "demo" };
+    saveGoogleAccount(user);
+    closeGoogleModal();
+    logIn(user);
+  });
+}
+
+if (saveGoogleClientIdBtn){
+  saveGoogleClientIdBtn.addEventListener("click", () => {
+    const raw = (googleClientIdInput?.value || "").trim();
+    if (!isValidGoogleClientId(raw)){
+      if (googleConfigMsg){
+        googleConfigMsg.textContent = "Enter a valid Client ID ending in .apps.googleusercontent.com";
+        googleConfigMsg.classList.add("is-error");
+        googleConfigMsg.hidden = false;
+      }
+      return;
+    }
+    try { localStorage.setItem(GOOGLE_CLIENT_ID_KEY, raw); } catch (e) { /* ignore */ }
+    initGoogleIdentityServices();
+    if (googleConfigMsg){
+      googleConfigMsg.textContent = window.google?.accounts?.id
+        ? "Live Google OAuth connected! Close this dialog or use the Google button."
+        : "Client ID saved. Live Google OAuth activates automatically when Google Identity Services loads.";
+      googleConfigMsg.classList.remove("is-error");
+      googleConfigMsg.hidden = false;
+    }
+  });
+}
+
+if (clearGoogleClientIdBtn){
+  clearGoogleClientIdBtn.addEventListener("click", () => {
+    try { localStorage.removeItem(GOOGLE_CLIENT_ID_KEY); } catch (e) { /* ignore */ }
+    if (googleClientIdInput) googleClientIdInput.value = "";
+    initGoogleIdentityServices();
+    if (googleConfigMsg){
+      googleConfigMsg.textContent = "Switched back to Quick Google Sign-In demo mode.";
+      googleConfigMsg.classList.remove("is-error");
+      googleConfigMsg.hidden = false;
+    }
+  });
+}
+
+if (guestBtn){
+  guestBtn.addEventListener("click", () => logIn({ name: "Guest", email: "", authProvider: "guest" }));
+}
+if (logoutBtn){
+  logoutBtn.addEventListener("click", logOut);
+}
 
 /* =========================================================
    AVSAR — sample scholarship dataset (illustrative, for demo)
@@ -4017,14 +4438,15 @@ function renderResults(list, user){
 }
 
 /* initial empty prompt */
-document.getElementById("ledgerList").innerHTML =
+const ledgerListInit = document.getElementById("ledgerList");
+if (ledgerListInit) ledgerListInit.innerHTML =
   `<div class="prompt-state">No matches shown yet — fill the form above and click "Show my matches".</div>`;
 
 /* =========================================================
    FORM HANDLING
    ========================================================= */
 const form = document.getElementById("checkerForm");
-form.addEventListener("submit", (e) => {
+form?.addEventListener("submit", (e) => {
   e.preventDefault();
 
   const user = {
@@ -4106,6 +4528,7 @@ function downloadApplicationDossier(scholarship, matchedList){
     applicant: {
       fullName: loginData.name || "Student Applicant",
       email: loginData.email || "student@example.com",
+      authMethod: loginData.authProvider === "google" ? "Google Sign-In" : (loginData.email ? "Passbook" : "Guest"),
       educationStage: levelLabel[currentUser.level] || currentUser.level || "Not specified",
       category: (currentUser.category || "General").toUpperCase(),
       lastExamScore: (currentUser.score || 0) + "%",
@@ -4223,8 +4646,8 @@ async function openModal(id){
   modalOverlay.classList.add("open");
 }
 
-document.getElementById("modalClose").addEventListener("click", () => modalOverlay.classList.remove("open"));
-modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove("open"); });
+document.getElementById("modalClose")?.addEventListener("click", () => modalOverlay.classList.remove("open"));
+modalOverlay?.addEventListener("click", (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove("open"); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") modalOverlay.classList.remove("open"); });
 
 /* =========================================================
@@ -4271,11 +4694,11 @@ const chatMessages = document.getElementById("chatMessages");
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
 
-chatToggle.addEventListener("click", () => {
+chatToggle?.addEventListener("click", () => {
   chatPanel.classList.toggle("open");
   if (chatPanel.classList.contains("open")) chatInput.focus();
 });
-chatMinimize.addEventListener("click", () => chatPanel.classList.remove("open"));
+chatMinimize?.addEventListener("click", () => chatPanel.classList.remove("open"));
 
 function addChatLine(text, who){
   const line = document.createElement("div");
@@ -4544,7 +4967,7 @@ function saathiReply(userText){
   return "I don't have a specific answer for that yet — try asking about documents, income certificate, EWS/OBC/SC/ST, deadlines, match strength, or a scholarship by name (e.g. 'INSPIRE' or 'Pragati'). You can also use the eligibility checker above for a personalised match.";
 }
 
-chatForm.addEventListener("submit", (e) => {
+chatForm?.addEventListener("submit", (e) => {
   e.preventDefault();
   const text = chatInput.value.trim();
   if (!text) return;
@@ -4563,7 +4986,7 @@ document.querySelectorAll("[data-ask]").forEach(el => {
   });
 });
 
-document.getElementById("chatQuickReplies").addEventListener("click", (e) => {
+document.getElementById("chatQuickReplies")?.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-ask]");
   if (!btn) return;
   const q = btn.dataset.ask;

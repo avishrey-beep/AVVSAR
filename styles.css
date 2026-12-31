@@ -298,8 +298,50 @@ button{ font-family: inherit; }
   margin-left: auto;
   display:flex;
   align-items:center;
-  gap: 12px;
+  gap: 10px;
   margin-right: 4px;
+}
+.nav-avatar{
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--marigold);
+  flex: 0 0 auto;
+}
+.nav-avatar-badge{
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.nav-auth-pill{
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: rgba(101,220,213,0.14);
+  border: 1px solid rgba(101,220,213,0.45);
+  color: var(--marigold);
+}
+.nav-avatar[hidden],
+.nav-avatar-badge[hidden],
+.nav-auth-pill[hidden],
+.google-gis-slot[hidden],
+.btn-google[hidden],
+.google-saved-accounts-wrap[hidden],
+.google-config-msg[hidden]{
+  display: none !important;
 }
 .nav-user{
   font-family: var(--font-mono);
@@ -429,6 +471,291 @@ body.pre-login{ overflow: hidden; }
   .login-screen{ padding: 16px; }
   .login-card{ padding: 28px 18px 22px; }
 }
+
+/* ============ GOOGLE SIGN-IN UI & MODAL ============ */
+.google-signin-box{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.google-signin-meta{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.google-status-badge{
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--paper-dim);
+  color: var(--paper-muted);
+  border: 1px solid var(--line-paper);
+}
+.google-status-badge.is-live{
+  background: rgba(63,191,182,0.18);
+  color: var(--marigold-deep);
+  border-color: var(--marigold-deep);
+  font-weight: 600;
+}
+.google-config-link{
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+.google-config-link:hover{ color: var(--marigold-deep); }
+.google-gis-slot{
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+.btn-google{
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.btn-google:hover{
+  background: #f8fafc;
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+.btn-google:active{ transform: translateY(1px); }
+.google-g-icon{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.google-modal-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(20, 11, 30, 0.76);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.google-modal-overlay.open{ display: flex; }
+.google-modal-card{
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+  background: var(--paper);
+  color: var(--paper-text);
+  border-radius: 10px;
+  padding: 32px 28px 26px;
+  box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--line-paper);
+  position: relative;
+}
+.google-modal-close{
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--paper-muted);
+  padding: 4px 8px;
+}
+.google-modal-close:hover{ color: var(--rose); }
+.google-modal-head{
+  text-align: center;
+  margin-bottom: 20px;
+}
+.google-modal-logo{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 10px;
+}
+.google-modal-eyebrow{
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 4px;
+}
+.google-modal-head h2{
+  font-size: 1.35rem;
+  color: var(--paper-text);
+  margin: 0 0 4px;
+}
+.google-modal-sub{
+  font-size: 0.86rem;
+  color: var(--paper-muted);
+  margin: 0;
+}
+.google-section-label{
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--paper-muted);
+  margin: 0 0 8px;
+}
+.google-saved-accounts-wrap{ margin-bottom: 18px; }
+.google-saved-accounts{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.google-account-chip{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-paper);
+  background: #ffffff;
+  color: #1f2937;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.google-account-chip:hover{
+  border-color: var(--marigold-deep);
+  background: #f0fdf9;
+}
+.google-account-chip-avatar{
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--off-white);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.google-account-chip-info{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.google-account-chip-info strong{
+  font-size: 0.9rem;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.google-account-chip-info span{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.google-demo-form{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.btn-google-submit{
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #ffffff;
+  margin-top: 2px;
+}
+.btn-google-submit:hover{
+  background: #1557b0;
+  border-color: #1557b0;
+}
+.google-oauth-setup{
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-paper);
+}
+.google-oauth-setup summary{
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  cursor: pointer;
+  user-select: none;
+}
+.google-oauth-body{
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.google-oauth-help{
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--paper-muted);
+  margin: 0;
+}
+.google-oauth-help code{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--paper-dim);
+  padding: 2px 5px;
+  border-radius: 3px;
+  color: var(--paper-text);
+  word-break: break-all;
+}
+.google-oauth-actions{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-sm{
+  padding: 9px 14px;
+  font-size: 0.82rem;
+}
+.google-oauth-actions .btn-ghost{
+  border-color: var(--line-paper);
+  color: var(--paper-text);
+}
+.google-oauth-actions .btn-ghost:hover{
+  border-color: var(--marigold-deep);
+  color: var(--marigold-deep);
+}
+.google-config-msg{
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--marigold-deep);
+  margin: 0;
+}
+.google-config-msg.is-error{ color: var(--rose); }
 
 /* ============ BUTTONS ============ */
 .btn{
