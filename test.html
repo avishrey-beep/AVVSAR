@@ -175,6 +175,16 @@
         );
       }
 
+      // Test 17: Guest mode session helper
+      if (typeof isGuestSession === "function") {
+        assert(
+          "isGuestSession recognizes explicit guest mode sessions without treating them as verified Gmail/OAuth",
+          isGuestSession({ name: "Guest Student", email: "", authProvider: "guest", authMode: "guest" }) &&
+          !isGuestSession({ name: "Ananya Sharma", email: "student@gmail.com", authProvider: "gmail", authMode: "gmail-otp", emailVerified: true }) &&
+          !isValidGoogleSession({ name: "Guest Student", email: "", authProvider: "guest", authMode: "guest" })
+        );
+      }
+
       // Render summary
       let passCount = 0;
       results.forEach(t => {

@@ -16,6 +16,7 @@ const navAvatarBadge = document.getElementById("navAvatarBadge");
 const navAuthPill = document.getElementById("navAuthPill");
 const authEmailBanner = document.getElementById("authEmailBanner");
 const logoutBtn = document.getElementById("logoutBtn");
+const guestBtn = document.getElementById("guestBtn");
 
 const gmailEmailForm = document.getElementById("gmailEmailForm");
 const gmailNameInput = document.getElementById("gmailNameInput");
@@ -152,6 +153,14 @@ function isValidGoogleSession(user){
   return false;
 }
 
+function isGuestSession(user){
+  return Boolean(user && user.authProvider === "guest" && user.authMode === "guest");
+}
+
+function isAllowedSession(user){
+  return isValidGoogleSession(user) || isGuestSession(user);
+}
+
 function setAuthStatus(message){
   if (!googleAuthStatus) return;
   if (!message){
@@ -253,20 +262,23 @@ function updateEmailBanner(user, emailDelivery){
 }
 
 function showApp(user, emailDelivery){
-  if (!isValidGoogleSession(user)) return;
+  if (!isAllowedSession(user)) return;
   if (typeof document !== "undefined" && document.body){
     document.body.classList.add("logged-in");
     document.body.classList.remove("pre-login");
   }
+  const isGuest = isGuestSession(user);
   if (navUser){
-    navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : user.email;
+    navUser.textContent = isGuest ? "Guest" : (user.name ? `Hi, ${user.name.split(" ")[0]}` : user.email);
   }
   if (navAuthPill){
-    navAuthPill.textContent = user.authMode === "gmail-otp" ? "Gmail Verified" : "Google Verified";
+    navAuthPill.textContent = isGuest
+      ? "Guest Mode"
+      : (user.authMode === "gmail-otp" ? "Gmail Verified" : "Google Verified");
     navAuthPill.hidden = false;
   }
   if (navAvatar && navAvatarBadge){
-    if (user.picture){
+    if (!isGuest && user.picture){
       navAvatar.src = user.picture;
       navAvatar.alt = user.name || "Google profile";
       navAvatar.hidden = false;
@@ -278,15 +290,24 @@ function showApp(user, emailDelivery){
       };
     } else {
       navAvatar.hidden = true;
-      navAvatarBadge.textContent = (user.name || user.email || "G").trim().charAt(0).toUpperCase();
+      navAvatarBadge.textContent = isGuest ? "G" : (user.name || user.email || "G").trim().charAt(0).toUpperCase();
       navAvatarBadge.hidden = false;
     }
   }
-  if (emailDelivery) updateEmailBanner(user, emailDelivery);
+  if (isGuest && authEmailBanner){
+    authEmailBanner.textContent = "Browsing in Guest Mode · Click Log out anytime to verify with Gmail.";
+    authEmailBanner.classList.add("is-warn");
+    authEmailBanner.hidden = false;
+  } else if (emailDelivery){
+    updateEmailBanner(user, emailDelivery);
+  } else if (authEmailBanner){
+    authEmailBanner.hidden = true;
+    authEmailBanner.textContent = "";
+  }
 }
 
 function logIn(user, emailDelivery){
-  if (!isValidGoogleSession(user)){
+  if (!isAllowedSession(user)){
     setLoginError("Please complete Gmail or Google verification first.");
     return;
   }
@@ -580,11 +601,11 @@ if (typeof window !== "undefined"){
   window.onGoogleLibraryLoad = () => initGoogleIdentityServices();
 }
 
-/* restore existing verified Gmail/Google session on load (clear legacy non-verified sessions) */
+/* restore existing verified Gmail/Google or Guest session on load */
 (function restoreSession(){
   try {
     const saved = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null");
-    if (saved && isValidGoogleSession(saved)){
+    if (saved && isAllowedSession(saved)){
       showApp(saved);
     } else if (saved){
       localStorage.removeItem(LOGIN_KEY);
@@ -780,6 +801,25 @@ if (clearGoogleConfigBtn){
       googleConfigMsg.textContent = "Cleared saved local Gmail relay and OAuth config.";
       googleConfigMsg.classList.remove("is-error");
       googleConfigMsg.hidden = false;
+    }
+  });
+}
+
+if (guestBtn){
+  guestBtn.addEventListener("click", () => {
+    setLoginError("");
+    setAuthStatus("");
+    clearResendCooldown();
+    closeGoogleModal();
+    logIn({
+      name: "Guest Student",
+      email: "",
+      authProvider: "guest",
+      authMode: "guest",
+      emailVerified: false
+    });
+    if (typeof window !== "undefined" && typeof window.scrollTo === "function"){
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   });
 }

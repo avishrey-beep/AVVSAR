@@ -471,8 +471,16 @@ body.pre-login{ overflow: hidden; }
   text-align: center;
   margin: 18px 0 0;
 }
-#guestBtn{ border-color: var(--line-paper); color: var(--paper-text); }
-#guestBtn:hover{ border-color: var(--marigold-deep); color: var(--marigold-deep); }
+#guestBtn{
+  border-color: var(--line-paper);
+  color: var(--paper-text);
+  background: transparent;
+}
+#guestBtn:hover{
+  border-color: var(--marigold-deep);
+  color: var(--marigold-deep);
+  background: rgba(63, 191, 182, 0.08);
+}
 
 @media (max-width: 480px){
   .login-screen{ padding: 16px; }
