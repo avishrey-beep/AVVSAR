@@ -1,7 +1,8 @@
 /* =========================================================
-   GOOGLE OAUTH LOGIN & GMAIL NOTIFICATION RELAY
-   Requires genuine Google Identity Services OAuth (accounts.google.com)
-   and dispatches a login confirmation email via Google Apps Script.
+   GMAIL OTP LOGIN & GOOGLE OAUTH NOTIFICATION RELAY
+   Default: 6-digit OTP sent to the user's real @gmail.com inbox via
+   Google Apps Script Web App (google-apps-script/Code.gs).
+   Optional: 1-click Google Identity Services OAuth when a Client ID exists.
    ========================================================= */
 const LOGIN_KEY = "avsar_user";
 const GOOGLE_CLIENT_ID_KEY = "avsar_google_client_id";
@@ -16,12 +17,25 @@ const navAuthPill = document.getElementById("navAuthPill");
 const authEmailBanner = document.getElementById("authEmailBanner");
 const logoutBtn = document.getElementById("logoutBtn");
 
+const gmailEmailForm = document.getElementById("gmailEmailForm");
+const gmailNameInput = document.getElementById("gmailNameInput");
+const gmailAddressInput = document.getElementById("gmailAddressInput");
+const sendGmailOtpBtn = document.getElementById("sendGmailOtpBtn");
+const gmailOtpForm = document.getElementById("gmailOtpForm");
+const gmailOtpTarget = document.getElementById("gmailOtpTarget");
+const gmailOtpInput = document.getElementById("gmailOtpInput");
+const verifyGmailOtpBtn = document.getElementById("verifyGmailOtpBtn");
+const gmailResendBtn = document.getElementById("gmailResendBtn");
+const gmailChangeEmailBtn = document.getElementById("gmailChangeEmailBtn");
+
+const googleOAuthSection = document.getElementById("googleOAuthSection");
 const googleGisButton = document.getElementById("googleGisButton");
 const googleLoginBtn = document.getElementById("googleLoginBtn");
 const googleStatusBadge = document.getElementById("googleStatusBadge");
 const googleAuthStatus = document.getElementById("googleAuthStatus");
 const googleSetupNotice = document.getElementById("googleSetupNotice");
 const googleConfigTrigger = document.getElementById("googleConfigTrigger");
+const inlineSetupTrigger = document.getElementById("inlineSetupTrigger");
 const googleConfigModal = document.getElementById("googleConfigModal");
 const googleModalClose = document.getElementById("googleModalClose");
 const googleOriginHint = document.getElementById("googleOriginHint");
@@ -32,6 +46,18 @@ const clearGoogleConfigBtn = document.getElementById("clearGoogleConfigBtn");
 const googleConfigMsg = document.getElementById("googleConfigMsg");
 const googleMetaSnippetWrap = document.getElementById("googleMetaSnippetWrap");
 const googleMetaSnippet = document.getElementById("googleMetaSnippet");
+
+let pendingGmailEmail = "";
+let pendingGmailName = "";
+let resendCooldownTimer = null;
+
+function isValidGmailAddress(email){
+  return typeof email === "string" && /^[^\s@]+@(gmail\.com|googlemail\.com)$/i.test(email.trim());
+}
+
+function isValidOtpCode(code){
+  return typeof code === "string" && /^\d{6}$/.test(code.trim());
+}
 
 function isValidGoogleClientId(id){
   return typeof id === "string" && /^[a-zA-Z0-9._-]+\.apps\.googleusercontent\.com$/i.test(id.trim());
@@ -116,14 +142,14 @@ function decodeGoogleJwtPayload(token, expectedClientId){
 }
 
 function isValidGoogleSession(user){
-  return !!(
-    user &&
-    user.authProvider === "google" &&
-    user.authMode === "oauth" &&
-    typeof user.email === "string" &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) &&
-    user.emailVerified !== false
-  );
+  if (!user || typeof user.email !== "string") return false;
+  if (user.authProvider === "google" && user.authMode === "oauth"){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) && user.emailVerified !== false;
+  }
+  if (user.authProvider === "gmail" && user.authMode === "gmail-otp"){
+    return isValidGmailAddress(user.email) && user.emailVerified === true;
+  }
+  return false;
 }
 
 function setAuthStatus(message){
@@ -148,6 +174,54 @@ function setLoginError(message){
   }
 }
 
+function clearResendCooldown(){
+  if (resendCooldownTimer){
+    clearInterval(resendCooldownTimer);
+    resendCooldownTimer = null;
+  }
+  if (gmailResendBtn){
+    gmailResendBtn.disabled = false;
+    gmailResendBtn.textContent = "Resend Code";
+  }
+}
+
+function startResendCooldown(seconds){
+  clearResendCooldown();
+  if (!gmailResendBtn) return;
+  let remaining = Math.max(1, Number(seconds) || 30);
+  gmailResendBtn.disabled = true;
+  gmailResendBtn.textContent = `Resend Code (${remaining}s)`;
+  resendCooldownTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0){
+      clearResendCooldown();
+    } else if (gmailResendBtn){
+      gmailResendBtn.textContent = `Resend Code (${remaining}s)`;
+    }
+  }, 1000);
+}
+
+function showGmailEmailStep(){
+  clearResendCooldown();
+  pendingGmailEmail = "";
+  pendingGmailName = "";
+  if (gmailOtpInput) gmailOtpInput.value = "";
+  if (gmailOtpForm) gmailOtpForm.hidden = true;
+  if (gmailEmailForm) gmailEmailForm.hidden = false;
+  setLoginError("");
+  setAuthStatus("");
+}
+
+function showGmailOtpStep(email){
+  if (gmailOtpTarget) gmailOtpTarget.textContent = email;
+  if (gmailEmailForm) gmailEmailForm.hidden = true;
+  if (gmailOtpForm) gmailOtpForm.hidden = false;
+  if (gmailOtpInput){
+    gmailOtpInput.value = "";
+    gmailOtpInput.focus();
+  }
+}
+
 function updateEmailBanner(user, emailDelivery){
   if (!authEmailBanner) return;
   if (!user || !user.email){
@@ -155,12 +229,16 @@ function updateEmailBanner(user, emailDelivery){
     authEmailBanner.textContent = "";
     return;
   }
-  if (emailDelivery && emailDelivery.sent){
+  if (emailDelivery && emailDelivery.mode === "gmail-otp"){
+    authEmailBanner.textContent = `Verified via Gmail (${user.email}) · Sign-in code was delivered to your Gmail inbox.`;
+    authEmailBanner.classList.remove("is-warn");
+    authEmailBanner.hidden = false;
+  } else if (emailDelivery && emailDelivery.sent){
     authEmailBanner.textContent = `Signed in via Google (${user.email}) · Login confirmation email sent to your Gmail.`;
     authEmailBanner.classList.remove("is-warn");
     authEmailBanner.hidden = false;
   } else if (emailDelivery && emailDelivery.reason === "not_configured"){
-    authEmailBanner.textContent = `Signed in via Google (${user.email}) · Add your Apps Script Web App URL in OAuth & Gmail settings to send login emails to Gmail.`;
+    authEmailBanner.textContent = `Signed in via Google (${user.email}) · Add your Apps Script Web App URL in Connect Gmail Relay to email login alerts.`;
     authEmailBanner.classList.add("is-warn");
     authEmailBanner.hidden = false;
   } else if (emailDelivery && emailDelivery.reason === "error"){
@@ -168,7 +246,7 @@ function updateEmailBanner(user, emailDelivery){
     authEmailBanner.classList.add("is-warn");
     authEmailBanner.hidden = false;
   } else {
-    authEmailBanner.textContent = `Signed in via Google (${user.email})`;
+    authEmailBanner.textContent = `Signed in via Gmail (${user.email})`;
     authEmailBanner.classList.remove("is-warn");
     authEmailBanner.hidden = false;
   }
@@ -183,7 +261,10 @@ function showApp(user, emailDelivery){
   if (navUser){
     navUser.textContent = user.name ? `Hi, ${user.name.split(" ")[0]}` : user.email;
   }
-  if (navAuthPill) navAuthPill.hidden = false;
+  if (navAuthPill){
+    navAuthPill.textContent = user.authMode === "gmail-otp" ? "Gmail Verified" : "Google Verified";
+    navAuthPill.hidden = false;
+  }
   if (navAvatar && navAvatarBadge){
     if (user.picture){
       navAvatar.src = user.picture;
@@ -206,7 +287,7 @@ function showApp(user, emailDelivery){
 
 function logIn(user, emailDelivery){
   if (!isValidGoogleSession(user)){
-    setLoginError("Please sign in with a verified Google account.");
+    setLoginError("Please complete Gmail or Google verification first.");
     return;
   }
   try { localStorage.setItem(LOGIN_KEY, JSON.stringify(user)); } catch (e) { /* storage unavailable */ }
@@ -224,8 +305,7 @@ function logOut(){
     document.body.classList.remove("logged-in");
     document.body.classList.add("pre-login");
   }
-  setLoginError("");
-  setAuthStatus("");
+  showGmailEmailStep();
   if (authEmailBanner){
     authEmailBanner.hidden = true;
     authEmailBanner.textContent = "";
@@ -236,35 +316,95 @@ function logOut(){
   initGoogleIdentityServices();
 }
 
-async function sendLoginNotificationEmail(authTokens){
+async function postToMailerRelay(payload){
   const mailerUrl = getMailerUrl();
   if (!mailerUrl){
-    return { sent: false, reason: "not_configured" };
+    return {
+      ok: false,
+      reason: "not_configured",
+      error: 'Gmail OTP relay is not connected yet. Click "Connect Gmail Relay" to paste your Apps Script /exec URL.'
+    };
   }
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
   try {
     const res = await fetch(mailerUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       redirect: "follow",
       signal: controller ? controller.signal : undefined,
-      body: JSON.stringify({
-        idToken: authTokens.idToken || "",
-        accessToken: authTokens.accessToken || "",
-        origin: typeof window !== "undefined" ? window.location.origin : "",
-        loginTime: new Date().toISOString()
-      })
+      body: JSON.stringify(payload)
     });
-    if (!res.ok) return { sent: false, reason: "error" };
-    const data = await res.json().catch(() => ({ ok: true }));
-    if (data && data.ok === false) return { sent: false, reason: "error", detail: data.error };
-    return { sent: true, sentTo: data?.sentTo || "" };
+    if (!res.ok) return { ok: false, reason: "error", error: "Gmail relay server returned HTTP " + res.status + "." };
+    const data = await res.json().catch(() => null);
+    if (!data) return { ok: false, reason: "error", error: "Invalid response from Gmail relay." };
+    return data;
   } catch (e) {
-    return { sent: false, reason: "error" };
+    return { ok: false, reason: "error", error: "Could not reach Gmail relay. Please try again." };
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+async function requestGmailOtp(rawEmail, rawName){
+  const email = String(rawEmail || "").trim().toLowerCase();
+  const name = String(rawName || "").trim();
+  if (!isValidGmailAddress(email)){
+    return { ok: false, error: "Please enter a valid Gmail address ending in @gmail.com." };
+  }
+  return postToMailerRelay({
+    action: "request_otp",
+    email: email,
+    name: name,
+    origin: typeof window !== "undefined" ? window.location.origin : ""
+  });
+}
+
+async function verifyGmailOtp(rawEmail, rawOtp){
+  const email = String(rawEmail || "").trim().toLowerCase();
+  const otp = String(rawOtp || "").replace(/\s+/g, "").trim();
+  if (!isValidGmailAddress(email)){
+    return { ok: false, error: "Missing valid Gmail address." };
+  }
+  if (!isValidOtpCode(otp)){
+    return { ok: false, error: "Enter the 6-digit verification code sent to your Gmail." };
+  }
+  const data = await postToMailerRelay({
+    action: "verify_otp",
+    email: email,
+    otp: otp
+  });
+  if (!data.ok) return data;
+  const user = data.user && isValidGoogleSession(data.user)
+    ? data.user
+    : {
+        name: pendingGmailName || email.split("@")[0],
+        email: email,
+        authProvider: "gmail",
+        authMode: "gmail-otp",
+        emailVerified: true
+      };
+  if (!isValidGoogleSession(user)){
+    return { ok: false, error: "Verified Gmail session could not be created." };
+  }
+  return { ok: true, user: user };
+}
+
+async function sendLoginNotificationEmail(authTokens){
+  const mailerUrl = getMailerUrl();
+  if (!mailerUrl){
+    return { sent: false, reason: "not_configured" };
+  }
+  const data = await postToMailerRelay({
+    idToken: authTokens.idToken || "",
+    accessToken: authTokens.accessToken || "",
+    origin: typeof window !== "undefined" ? window.location.origin : "",
+    loginTime: new Date().toISOString()
+  });
+  if (!data || data.ok === false){
+    return { sent: false, reason: "error", detail: data?.error };
+  }
+  return { sent: true, sentTo: data?.sentTo || "" };
 }
 
 async function handleGoogleCredentialResponse(response){
@@ -349,9 +489,10 @@ function renderMetaSnippet(clientId, mailerUrl){
     return;
   }
   googleMetaSnippetWrap.hidden = false;
-  googleMetaSnippet.textContent =
-    `<meta name="google-signin-client_id" content="${clientId}">\n` +
-    `<meta name="avsar-login-mailer-url" content="${mailerUrl}">`;
+  const lines = [];
+  if (mailerUrl) lines.push(`<meta name="avsar-login-mailer-url" content="${mailerUrl}">`);
+  if (clientId) lines.push(`<meta name="google-signin-client_id" content="${clientId}">`);
+  googleMetaSnippet.textContent = lines.join("\n");
 }
 
 function openGoogleModal(){
@@ -368,7 +509,7 @@ function openGoogleModal(){
   if (googleConfigMsg) googleConfigMsg.hidden = true;
   googleConfigModal.classList.add("open");
   googleConfigModal.setAttribute("aria-hidden", "false");
-  googleClientIdInput?.focus();
+  googleMailerUrlInput?.focus();
 }
 
 function closeGoogleModal(){
@@ -383,23 +524,27 @@ function initGoogleIdentityServices(){
   const gisLoaded = typeof window !== "undefined" && !!window.google?.accounts?.id;
 
   if (googleSetupNotice){
-    googleSetupNotice.hidden = !!clientId;
+    googleSetupNotice.hidden = Boolean(mailerUrl);
   }
 
   if (googleStatusBadge){
-    if (clientId && gisLoaded && mailerUrl){
-      googleStatusBadge.textContent = "Google OAuth + Gmail Active";
+    if (mailerUrl && clientId && gisLoaded){
+      googleStatusBadge.textContent = "Gmail OTP + OAuth Active";
+      googleStatusBadge.classList.add("is-live");
+    } else if (mailerUrl){
+      googleStatusBadge.textContent = "Gmail OTP Active";
       googleStatusBadge.classList.add("is-live");
     } else if (clientId && gisLoaded){
-      googleStatusBadge.textContent = "Live Google OAuth Ready";
-      googleStatusBadge.classList.add("is-live");
-    } else if (clientId){
-      googleStatusBadge.textContent = "Google OAuth Configured";
+      googleStatusBadge.textContent = "Google OAuth Active";
       googleStatusBadge.classList.add("is-live");
     } else {
-      googleStatusBadge.textContent = "OAuth Setup Needed";
+      googleStatusBadge.textContent = "Gmail Relay Needed";
       googleStatusBadge.classList.remove("is-live");
     }
+  }
+
+  if (googleOAuthSection){
+    googleOAuthSection.hidden = !clientId;
   }
 
   if (clientId && gisLoaded && googleGisButton){
@@ -428,14 +573,14 @@ function initGoogleIdentityServices(){
   }
 
   if (googleGisButton) googleGisButton.hidden = true;
-  if (googleLoginBtn) googleLoginBtn.hidden = false;
+  if (googleLoginBtn) googleLoginBtn.hidden = !clientId;
 }
 
 if (typeof window !== "undefined"){
   window.onGoogleLibraryLoad = () => initGoogleIdentityServices();
 }
 
-/* restore existing verified Google OAuth session on load (clear legacy non-OAuth sessions) */
+/* restore existing verified Gmail/Google session on load (clear legacy non-verified sessions) */
 (function restoreSession(){
   try {
     const saved = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null");
@@ -447,6 +592,94 @@ if (typeof window !== "undefined"){
   } catch (e) { /* corrupted or unavailable storage */ }
   initGoogleIdentityServices();
 })();
+
+if (gmailEmailForm){
+  gmailEmailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setLoginError("");
+    const email = (gmailAddressInput?.value || "").trim().toLowerCase();
+    const name = (gmailNameInput?.value || "").trim();
+    if (!isValidGmailAddress(email)){
+      setLoginError("Please enter a valid Gmail address ending in @gmail.com.");
+      gmailAddressInput?.focus();
+      return;
+    }
+    if (sendGmailOtpBtn) sendGmailOtpBtn.disabled = true;
+    setAuthStatus(`Sending 6-digit login code to ${email}…`);
+    const result = await requestGmailOtp(email, name);
+    if (sendGmailOtpBtn) sendGmailOtpBtn.disabled = false;
+    setAuthStatus("");
+    if (!result.ok){
+      setLoginError(result.error || "Could not send verification code to your Gmail.");
+      if (result.reason === "not_configured" && googleSetupNotice){
+        googleSetupNotice.hidden = false;
+      }
+      return;
+    }
+    pendingGmailEmail = result.email || email;
+    pendingGmailName = name;
+    showGmailOtpStep(pendingGmailEmail);
+    startResendCooldown(result.cooldownSeconds || 30);
+    setAuthStatus(`Code sent to ${pendingGmailEmail}. Check your Gmail inbox.`);
+  });
+}
+
+if (gmailOtpInput){
+  gmailOtpInput.addEventListener("input", () => {
+    gmailOtpInput.value = gmailOtpInput.value.replace(/\D/g, "").slice(0, 6);
+  });
+}
+
+if (gmailOtpForm){
+  gmailOtpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setLoginError("");
+    const email = pendingGmailEmail || (gmailAddressInput?.value || "").trim().toLowerCase();
+    const code = (gmailOtpInput?.value || "").trim();
+    if (!isValidOtpCode(code)){
+      setLoginError("Enter the 6-digit verification code sent to your Gmail.");
+      gmailOtpInput?.focus();
+      return;
+    }
+    if (verifyGmailOtpBtn) verifyGmailOtpBtn.disabled = true;
+    setAuthStatus("Verifying code…");
+    const result = await verifyGmailOtp(email, code);
+    if (verifyGmailOtpBtn) verifyGmailOtpBtn.disabled = false;
+    setAuthStatus("");
+    if (!result.ok){
+      setLoginError(result.error || "Verification code did not match.");
+      return;
+    }
+    clearResendCooldown();
+    closeGoogleModal();
+    logIn(result.user, { sent: true, mode: "gmail-otp", sentTo: result.user.email });
+  });
+}
+
+if (gmailResendBtn){
+  gmailResendBtn.addEventListener("click", async () => {
+    if (gmailResendBtn.disabled) return;
+    const email = pendingGmailEmail || (gmailAddressInput?.value || "").trim().toLowerCase();
+    const name = pendingGmailName || (gmailNameInput?.value || "").trim();
+    setLoginError("");
+    setAuthStatus(`Resending 6-digit code to ${email}…`);
+    const result = await requestGmailOtp(email, name);
+    setAuthStatus("");
+    if (!result.ok){
+      setLoginError(result.error || "Could not resend verification code.");
+      return;
+    }
+    startResendCooldown(result.cooldownSeconds || 30);
+    setAuthStatus(`Fresh code sent to ${email}. Check your Gmail inbox.`);
+  });
+}
+
+if (gmailChangeEmailBtn){
+  gmailChangeEmailBtn.addEventListener("click", () => {
+    showGmailEmailStep();
+    gmailAddressInput?.focus();
+  });
+}
 
 if (googleLoginBtn){
   googleLoginBtn.addEventListener("click", () => {
@@ -464,6 +697,9 @@ if (googleLoginBtn){
 
 if (googleConfigTrigger){
   googleConfigTrigger.addEventListener("click", () => openGoogleModal());
+}
+if (inlineSetupTrigger){
+  inlineSetupTrigger.addEventListener("click", () => openGoogleModal());
 }
 
 if (googleModalClose){
@@ -483,12 +719,12 @@ if (googleConfigModal){
 
 if (saveGoogleConfigBtn){
   saveGoogleConfigBtn.addEventListener("click", () => {
-    const rawClientId = (googleClientIdInput?.value || "").trim();
     const rawMailerUrl = (googleMailerUrlInput?.value || "").trim();
+    const rawClientId = (googleClientIdInput?.value || "").trim();
 
-    if (!isValidGoogleClientId(rawClientId)){
+    if (!rawMailerUrl && !rawClientId){
       if (googleConfigMsg){
-        googleConfigMsg.textContent = "Enter a valid Google OAuth Client ID ending in .apps.googleusercontent.com";
+        googleConfigMsg.textContent = "Paste your Google Apps Script /exec Web App URL to enable Gmail login codes.";
         googleConfigMsg.classList.add("is-error");
         googleConfigMsg.hidden = false;
       }
@@ -502,19 +738,28 @@ if (saveGoogleConfigBtn){
       }
       return;
     }
+    if (rawClientId && !isValidGoogleClientId(rawClientId)){
+      if (googleConfigMsg){
+        googleConfigMsg.textContent = "Optional Google OAuth Client ID must end in .apps.googleusercontent.com";
+        googleConfigMsg.classList.add("is-error");
+        googleConfigMsg.hidden = false;
+      }
+      return;
+    }
 
     try {
-      localStorage.setItem(GOOGLE_CLIENT_ID_KEY, rawClientId);
       if (rawMailerUrl) localStorage.setItem(GOOGLE_MAILER_URL_KEY, rawMailerUrl);
       else localStorage.removeItem(GOOGLE_MAILER_URL_KEY);
+      if (rawClientId) localStorage.setItem(GOOGLE_CLIENT_ID_KEY, rawClientId);
+      else localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);
     } catch (e) { /* ignore */ }
 
     initGoogleIdentityServices();
     renderMetaSnippet(rawClientId, rawMailerUrl);
     if (googleConfigMsg){
       googleConfigMsg.textContent = rawMailerUrl
-        ? "Live Google OAuth & Gmail Notifier activated! Close this dialog and sign in with Google."
-        : "Live Google OAuth activated! Add a Google Apps Script URL whenever you want login emails sent to Gmail.";
+        ? "Gmail OTP Relay activated! Close this dialog and enter any @gmail.com address to log in."
+        : "Google OAuth activated! Add an Apps Script /exec URL whenever you want Gmail OTP & login alerts.";
       googleConfigMsg.classList.remove("is-error");
       googleConfigMsg.hidden = false;
     }
@@ -532,7 +777,7 @@ if (clearGoogleConfigBtn){
     renderMetaSnippet("", "");
     initGoogleIdentityServices();
     if (googleConfigMsg){
-      googleConfigMsg.textContent = "Cleared saved local OAuth and Gmail notifier config.";
+      googleConfigMsg.textContent = "Cleared saved local Gmail relay and OAuth config.";
       googleConfigMsg.classList.remove("is-error");
       googleConfigMsg.hidden = false;
     }
@@ -4590,7 +4835,7 @@ function downloadApplicationDossier(scholarship, matchedList){
     applicant: {
       fullName: loginData.name || "Student Applicant",
       email: loginData.email || "student@example.com",
-      authMethod: loginData.authProvider === "google" ? "Google Sign-In" : (loginData.email ? "Passbook" : "Guest"),
+      authMethod: loginData.authProvider === "gmail" ? "Gmail OTP" : (loginData.authProvider === "google" ? "Google Sign-In" : (loginData.email ? "Passbook" : "Guest")),
       educationStage: levelLabel[currentUser.level] || currentUser.level || "Not specified",
       category: (currentUser.category || "General").toUpperCase(),
       lastExamScore: (currentUser.score || 0) + "%",

@@ -337,9 +337,13 @@ button{ font-family: inherit; }
 .nav-avatar[hidden],
 .nav-avatar-badge[hidden],
 .nav-auth-pill[hidden],
+.gmail-email-form[hidden],
+.gmail-otp-form[hidden],
+.google-oauth-section[hidden],
 .google-gis-slot[hidden],
 .btn-google[hidden],
 .google-auth-status[hidden],
+.login-error[hidden],
 .google-setup-notice[hidden],
 .google-config-msg[hidden],
 .google-snippet-wrap[hidden],
@@ -475,11 +479,72 @@ body.pre-login{ overflow: hidden; }
   .login-card{ padding: 28px 18px 22px; }
 }
 
-/* ============ GOOGLE SIGN-IN UI & MODAL ============ */
+/* ============ GMAIL OTP & GOOGLE SIGN-IN UI ============ */
+.field-optional{
+  text-transform: none;
+  font-weight: 400;
+  opacity: 0.78;
+}
+.gmail-email-form,
+.gmail-otp-form{
+  gap: 14px;
+}
+.gmail-otp-prompt{
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--paper-muted);
+  background: var(--paper-dim);
+  border: 1px solid var(--line-paper);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0;
+}
+.gmail-otp-prompt strong{ color: var(--paper-text); }
+.gmail-otp-input{
+  font-family: var(--font-mono) !important;
+  font-size: 1.35rem !important;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-align: center;
+}
+.gmail-otp-actions{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.gmail-text-btn,
+.inline-setup-btn{
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+.gmail-text-btn:hover,
+.inline-setup-btn:hover{ color: var(--marigold-deep); }
+.gmail-text-btn:disabled{ opacity: 0.55; cursor: not-allowed; text-decoration: none; }
+.google-optional-oauth{
+  border: 1px dashed var(--line-paper);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.76rem;
+  color: var(--paper-muted);
+}
+.google-optional-oauth summary{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  color: var(--paper-text);
+}
+.google-optional-oauth[open] .field{ margin-top: 10px; }
 .google-signin-box{
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .google-signin-meta{
   display: flex;
@@ -943,7 +1008,7 @@ body.pre-login{ overflow: hidden; }
   color: var(--paper-muted);
   text-transform: uppercase;
 }
-.field select, .field input[type="number"], .field input[type="text"], .field input[type="email"], .field input[type="password"]{
+.field select, .field input[type="number"], .field input[type="text"], .field input[type="email"], .field input[type="url"], .field input[type="password"]{
   font-family: var(--font-body);
   font-size: 0.98rem;
   padding: 11px 12px;

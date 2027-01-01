@@ -35,7 +35,7 @@
 <link rel="dns-prefetch" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="application/ld+json">
 {
@@ -72,47 +72,87 @@
           <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2.5"/>
           <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1"/>
           <text x="60" y="52" text-anchor="middle" font-family="Fraunces" font-size="14" font-weight="600" fill="currentColor">AVSAR</text>
-          <text x="60" y="70" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="currentColor" letter-spacing="2">VERIFIED</text>
+          <text x="60" y="70" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="currentColor" letter-spacing="2">GMAIL OTP</text>
         </svg>
       </span>
-      <p class="section-eyebrow">Page 00 — Verify with Google</p>
-      <h1>Sign in with your Google Account</h1>
-      <p class="login-sub">Log in with your real Google email to open your Opportunity Passbook and receive a sign-in confirmation message in your Gmail inbox.</p>
+      <p class="section-eyebrow">Page 00 — Sign in with Gmail</p>
+      <h1>Verify with your Gmail</h1>
+      <p class="login-sub">Enter your Gmail address to receive a 6-digit login code right in your inbox and unlock your Opportunity Passbook.</p>
     </div>
 
     <div class="google-signin-box">
       <div class="google-signin-meta">
-        <span class="google-status-badge" id="googleStatusBadge">Checking Google OAuth…</span>
-        <button type="button" class="google-config-link" id="googleConfigTrigger">Configure OAuth &amp; Gmail</button>
+        <span class="google-status-badge" id="googleStatusBadge">Checking Gmail Relay…</span>
+        <button type="button" class="google-config-link" id="googleConfigTrigger">Connect Gmail Relay</button>
       </div>
-      <div id="googleGisButton" class="google-gis-slot" hidden></div>
-      <button type="button" class="btn-google" id="googleLoginBtn">
-        <span class="google-g-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.74-2.49 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.02 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a12 12 0 0 0 0 10.34l4.01-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
-          </svg>
-        </span>
-        <span>Sign in with Google</span>
-      </button>
+
+      <!-- Step 1: Enter Gmail Address -->
+      <form class="login-form gmail-email-form" id="gmailEmailForm" novalidate>
+        <div class="field">
+          <label for="gmailNameInput">Your Name <span class="field-optional">(Optional)</span></label>
+          <input type="text" id="gmailNameInput" placeholder="e.g. Ananya Sharma" autocomplete="name" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="gmailAddressInput">Gmail Address</label>
+          <input type="email" id="gmailAddressInput" placeholder="yourname@gmail.com" autocomplete="email" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="sendGmailOtpBtn">
+          Send 6-Digit Code to Gmail →
+        </button>
+      </form>
+
+      <!-- Step 2: Enter 6-Digit Verification Code from Gmail -->
+      <form class="login-form gmail-otp-form" id="gmailOtpForm" novalidate hidden>
+        <p class="gmail-otp-prompt">
+          Enter the 6-digit verification code sent to <strong id="gmailOtpTarget">your Gmail</strong>. Check your Inbox or Spam folder.
+        </p>
+        <div class="field">
+          <label for="gmailOtpInput">6-Digit Gmail Code</label>
+          <input type="text" id="gmailOtpInput" class="gmail-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="• • • • • •" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="verifyGmailOtpBtn">
+          Verify Code &amp; Sign In →
+        </button>
+        <div class="gmail-otp-actions">
+          <button type="button" class="gmail-text-btn" id="gmailResendBtn">Resend Code</button>
+          <button type="button" class="gmail-text-btn" id="gmailChangeEmailBtn">Change Gmail</button>
+        </div>
+      </form>
+
+      <!-- Optional 1-click Google Identity Services OAuth (shown only when a Client ID is configured) -->
+      <div class="google-oauth-section" id="googleOAuthSection" hidden>
+        <div class="login-divider"><span>or</span></div>
+        <div id="googleGisButton" class="google-gis-slot" hidden></div>
+        <button type="button" class="btn-google" id="googleLoginBtn" hidden>
+          <span class="google-g-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.74-2.49 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.02 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a12 12 0 0 0 0 10.34l4.01-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
+            </svg>
+          </span>
+          <span>Sign in with Google</span>
+        </button>
+      </div>
+
       <p class="google-auth-status" id="googleAuthStatus" role="status" hidden></p>
       <p class="login-error" id="loginError" role="alert" hidden></p>
+
       <div class="google-setup-notice" id="googleSetupNotice" hidden>
-        <strong>Google OAuth Client ID required</strong>
-        <p>To sign visitors in with their real Google accounts and send Gmail notifications, click <strong>Configure OAuth &amp; Gmail</strong> above or add your Google Web Client ID &amp; Apps Script URL to <code>index.html</code>.</p>
+        <strong>Site owner: 1-minute Gmail relay setup needed</strong>
+        <p>Deploy <code>google-apps-script/Code.gs</code> as a Web App at <code>script.google.com</code> and click <button type="button" class="inline-setup-btn" id="inlineSetupTrigger">Connect Gmail Relay</button> to start emailing login codes to users' Gmail inboxes.</p>
       </div>
     </div>
 
-    <p class="login-note">Requires a verified Google account via Google Identity Services (<code>accounts.google.com</code>). Your login alert is emailed directly to your Gmail when the Apps Script notifier is active.</p>
+    <p class="login-note">Every sign-in verifies your real <code>@gmail.com</code> inbox with a one-time 6-digit login message.</p>
   </div>
 </div>
 
-<!-- ===== GOOGLE OAUTH & GMAIL NOTIFIER SETUP MODAL ===== -->
+<!-- ===== GMAIL OTP & OAUTH RELAY SETUP MODAL ===== -->
 <div class="google-modal-overlay" id="googleConfigModal" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle" aria-hidden="true">
   <div class="google-modal-card">
-    <button type="button" class="google-modal-close" id="googleModalClose" aria-label="Close Google OAuth configuration dialog">✕</button>
+    <button type="button" class="google-modal-close" id="googleModalClose" aria-label="Close Gmail relay configuration dialog">✕</button>
     <div class="google-modal-head">
       <span class="google-modal-logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26">
@@ -122,29 +162,32 @@
           <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.02 8.75 4.83 12 4.83Z"/>
         </svg>
       </span>
-      <p class="google-modal-eyebrow">Live Authentication Setup</p>
-      <h2 id="googleModalTitle">Google OAuth &amp; Gmail Notifier</h2>
-      <p class="google-modal-sub">Connect real Google Sign-In and Gmail login confirmation emails for <strong>Avsar</strong>.</p>
+      <p class="google-modal-eyebrow">1-Minute Gmail Delivery Setup</p>
+      <h2 id="googleModalTitle">Connect Gmail OTP Relay</h2>
+      <p class="google-modal-sub">Send real 6-digit login verification codes directly to visitors' Gmail inboxes — no Google Cloud review needed.</p>
     </div>
 
     <div class="google-oauth-body">
-      <p class="google-oauth-help">1. In Google Cloud Console → <strong>Credentials</strong>, create a Web Application OAuth Client ID and add <code id="googleOriginHint">https://avishrey-beep.github.io</code> under <em>Authorized JavaScript origins</em>.</p>
-      <p class="google-oauth-help">2. Deploy <code>google-apps-script/Code.gs</code> as a Web App (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) and paste its <code>/exec</code> URL below so login messages go to the user's Gmail.</p>
+      <p class="google-oauth-help">1. Open <strong>script.google.com</strong>, create a new project, and paste <code>google-apps-script/Code.gs</code>.</p>
+      <p class="google-oauth-help">2. Click <strong>Deploy → New deployment → Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, authorize Gmail permissions, and copy the <code>/exec</code> URL below.</p>
       <div class="field">
-        <label for="googleClientIdInput">Google OAuth 2.0 Web Client ID</label>
-        <input type="text" id="googleClientIdInput" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="googleMailerUrlInput">Google Apps Script Web App URL (Gmail Notifier)</label>
+        <label for="googleMailerUrlInput">Google Apps Script Web App URL (Required for Gmail OTP)</label>
         <input type="url" id="googleMailerUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
       </div>
+      <details class="google-optional-oauth">
+        <summary>Optional: Also add 1-click Google OAuth Client ID (origin: <code id="googleOriginHint">https://avishrey-beep.github.io</code>)</summary>
+        <div class="field">
+          <label for="googleClientIdInput">Google OAuth 2.0 Web Client ID (Optional)</label>
+          <input type="text" id="googleClientIdInput" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off">
+        </div>
+      </details>
       <div class="google-oauth-actions">
         <button type="button" class="btn btn-primary btn-sm" id="saveGoogleConfigBtn">Save &amp; Activate</button>
         <button type="button" class="btn btn-ghost btn-sm" id="clearGoogleConfigBtn">Clear Local Config</button>
       </div>
       <p class="google-config-msg" id="googleConfigMsg" hidden></p>
       <div class="google-snippet-wrap" id="googleMetaSnippetWrap" hidden>
-        <p class="google-section-label">To enable for all visitors, paste into index.html &lt;head&gt;:</p>
+        <p class="google-section-label">To enable Gmail login for all visitors, paste into index.html &lt;head&gt;:</p>
         <pre class="google-meta-snippet" id="googleMetaSnippet"></pre>
       </div>
     </div>
@@ -511,6 +554,6 @@
     <p style="max-width:480px;font-size:1.1rem;line-height:1.6;">Avsar requires JavaScript to run the scholarship eligibility engine and Saathi assistant. Please enable JavaScript in your browser settings and reload this page.</p>
   </div>
 </noscript>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>

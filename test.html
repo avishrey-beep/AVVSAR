@@ -137,16 +137,41 @@
         );
       }
 
-      // Test 14: Strict Google OAuth session enforcement
+      // Test 14: Strict Gmail OTP & Google OAuth session enforcement
       if (typeof isValidGoogleSession === "function") {
         assert(
-          "isValidGoogleSession allows verified Google OAuth sessions and rejects legacy guest/passbook sessions",
+          "isValidGoogleSession allows verified Gmail OTP and Google OAuth sessions and rejects legacy guest/passbook sessions",
           isValidGoogleSession({ name: "Ananya Sharma", email: "student@gmail.com", authProvider: "google", authMode: "oauth", emailVerified: true }) &&
+          isValidGoogleSession({ name: "Ananya Sharma", email: "student@gmail.com", authProvider: "gmail", authMode: "gmail-otp", emailVerified: true }) &&
+          !isValidGoogleSession({ name: "Non-Gmail OTP", email: "student@yahoo.com", authProvider: "gmail", authMode: "gmail-otp", emailVerified: true }) &&
           !isValidGoogleSession({ name: "Guest Student", email: "guest@avsar.in", authProvider: "guest", authMode: "guest" }) &&
           !isValidGoogleSession({ name: "Demo", email: "demo@gmail.com", authProvider: "google", authMode: "demo" }) &&
           !isValidGoogleSession({ name: "Legacy", email: "old@gmail.com", authProvider: "passbook", authMode: "passbook" }) &&
           !isValidGoogleSession({ name: "Unverified", email: "no@gmail.com", authProvider: "google", authMode: "oauth", emailVerified: false }) &&
           !isValidGoogleSession(null)
+        );
+      }
+
+      // Test 15: Gmail address validation for OTP login
+      if (typeof isValidGmailAddress === "function") {
+        assert(
+          "isValidGmailAddress accepts @gmail.com / @googlemail.com addresses and rejects non-Gmail addresses",
+          isValidGmailAddress("student.name+2026@gmail.com") &&
+          isValidGmailAddress("User@Googlemail.com") &&
+          !isValidGmailAddress("student@yahoo.com") &&
+          !isValidGmailAddress("not-an-email") &&
+          !isValidGmailAddress("")
+        );
+      }
+
+      // Test 16: 6-digit Gmail OTP validation
+      if (typeof isValidOtpCode === "function") {
+        assert(
+          "isValidOtpCode accepts strict 6-digit OTP strings and rejects malformed inputs",
+          isValidOtpCode("042918") &&
+          !isValidOtpCode("12345") &&
+          !isValidOtpCode("12345a") &&
+          !isValidOtpCode("")
         );
       }
 
